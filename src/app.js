@@ -338,12 +338,20 @@ const advancedThemeMessage = document.querySelector("#advanced-theme-message");
 const advancedThemeVault = document.querySelector("#advanced-theme-vault");
 const advancedThemeStatus = document.querySelector("#advanced-theme-status");
 const advancedThemeLockButton = document.querySelector("#advanced-theme-lock-button");
+const signalPreviewControl = document.querySelector("#signal-preview-control");
+const signalThemeOption = document.querySelector("#signal-theme-option");
+const homeWelcomeHost = document.querySelector("#home-welcome-host");
+const standardHome = document.querySelector("#standard-home");
+const dashboardSavedCount = document.querySelector("#dashboard-saved-count");
+const dashboardSavedTools = document.querySelector("#dashboard-saved-tools");
 const atlasVisibleCount = document.querySelector("#atlas-visible-count");
 const atlasCoverageLabel = document.querySelector("#atlas-coverage-label");
 const atlasActiveTool = document.querySelector("#atlas-active-tool");
 const atlasActiveType = document.querySelector("#atlas-active-type");
 const atlasSavedCount = document.querySelector("#atlas-saved-count");
 const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+const welcomeSeenKey = "ai-scouter-welcome-seen";
+if (homeWelcomeHost && standardHome) homeWelcomeHost.append(standardHome);
 let activeDirectoryFilter = "all";
 let activeFolioFilter = "all";
 let activeSplitFilter = "all";
@@ -626,6 +634,20 @@ function renderSavedTools() {
   savedDirectory.hidden = savedTools.length === 0;
   savedCount.textContent = String(savedTools.length);
   observeDirectoryCards(savedDirectory);
+  renderDashboardSavedTools(savedTools);
+}
+
+function renderDashboardSavedTools(savedTools = tools.filter((tool) => savedToolIds.has(tool.id))) {
+  if (!dashboardSavedCount || !dashboardSavedTools) return;
+  dashboardSavedCount.textContent = String(savedTools.length);
+  if (!savedTools.length) {
+    dashboardSavedTools.innerHTML = '<div class="dashboard-saved-empty">Save tools from the catalog and they will appear here.</div>';
+    return;
+  }
+  dashboardSavedTools.innerHTML = savedTools.slice(0, 3).map((tool) => `
+    <button class="dashboard-saved-item" type="button" data-open-tool="${tool.id}" style="--tool-color:${tool.color}">
+      <i>${tool.mark}</i><span><b>${escapeHtml(tool.name)}</b><small>${escapeHtml(tool.type)}</small></span><em aria-hidden="true">+</em>
+    </button>`).join("");
 }
 
 function renderFolioDashboard() {
@@ -791,8 +813,20 @@ function useTask(task) {
   }, 30);
 }
 
+function completeWelcome() {
+  localStorage.setItem(welcomeSeenKey, "1");
+  document.documentElement.dataset.visitor = "returning";
+}
+
+function openToolArea(targetId) {
+  completeWelcome();
+  showPage("tools");
+  window.setTimeout(() => document.querySelector(`#${targetId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+}
+
 function showPage(pageName, updateHash = true) {
-  const validPage = document.querySelector(`[data-page="${pageName}"]`) ? pageName : "tools";
+  const validPage = document.querySelector(`[data-page="${pageName}"]`) ? pageName : "home";
+  if (validPage !== "home" && document.documentElement.dataset.visitor === "new") completeWelcome();
   document.querySelectorAll(".app-page").forEach((page) => page.classList.toggle("active", page.dataset.page === validPage));
   const primaryToolsNavLink = document.querySelector('.sidebar nav .nav-link[data-page-link="tools"]');
   document.querySelectorAll("[data-page-link]").forEach((link) => {
@@ -989,6 +1023,9 @@ function applyAppearance({ save = true } = {}) {
   root.dataset.palette = appearancePreferences.palette;
   root.dataset.layout = appearancePreferences.layout;
   root.dataset.moreInfo = String(appearancePreferences.moreInfo);
+  if (!appearancePreferences.moreInfo || appearancePreferences.layout === "split") {
+    document.querySelectorAll(".directory-card[data-scroll-info]").forEach((card) => delete card.dataset.scrollInfo);
+  }
   root.dataset.fixedStyle = folioLocked ? "folio" : "none";
   root.dataset.bold = String(folioLocked ? true : appearancePreferences.bold);
   root.style.setProperty("--user-radius", `${folioLocked ? 6 : appearancePreferences.radius}px`);
@@ -1201,6 +1238,12 @@ comparePicker.addEventListener("click", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const toolAreaButton = event.target.closest("[data-welcome-target], [data-dashboard-target]");
+  if (toolAreaButton) {
+    event.preventDefault();
+    openToolArea(toolAreaButton.dataset.welcomeTarget || toolAreaButton.dataset.dashboardTarget);
+    return;
+  }
   const pageLink = event.target.closest("[data-page-link]");
   if (pageLink) {
     event.preventDefault();
@@ -1219,6 +1262,28 @@ document.addEventListener("click", (event) => {
   }
   const toolButton = event.target.closest("[data-open-tool]");
   if (toolButton) openToolDialog(toolButton.dataset.openTool);
+});
+
+document.addEventListener("wheel", (event) => {
+  if (!appearancePreferences.moreInfo || appearancePreferences.layout === "split") return;
+  const card = event.target.closest(".directory-card");
+  if (!card) return;
+  if (event.deltaY > 8 && card.dataset.scrollInfo !== "open") {
+    event.preventDefault();
+    card.dataset.scrollInfo = "open";
+    window.requestAnimationFrame(() => updateDirectoryCardSpan(card));
+  } else if (event.deltaY < -8 && card.dataset.scrollInfo === "open") {
+    event.preventDefault();
+    delete card.dataset.scrollInfo;
+    window.requestAnimationFrame(() => updateDirectoryCardSpan(card));
+  }
+}, { passive: false });
+
+document.addEventListener("pointerout", (event) => {
+  const card = event.target.closest(".directory-card[data-scroll-info='open']");
+  if (!card || card.contains(event.relatedTarget)) return;
+  delete card.dataset.scrollInfo;
+  window.requestAnimationFrame(() => updateDirectoryCardSpan(card));
 });
 
 document.querySelector("#dialog-close").addEventListener("click", () => toolDialog.close());
@@ -1272,6 +1337,13 @@ document.querySelector("#theme-grid").addEventListener("click", (event) => {
     appearancePreferences.fieldbookVersion = 2;
   }
   applyAppearance();
+});
+
+signalPreviewControl.addEventListener("click", () => {
+  const reveal = signalThemeOption.hidden;
+  signalThemeOption.hidden = !reveal;
+  signalPreviewControl.setAttribute("aria-pressed", String(reveal));
+  if (reveal) showToast("An additional theme is now available");
 });
 
 advancedThemeForm.addEventListener("submit", (event) => {
@@ -1501,7 +1573,7 @@ document.querySelector(".settings-list").addEventListener("click", (event) => {
     liquidBackgroundUpload.value = "";
   }
   applyAppearance();
-  const labels = { mode: "Appearance", palette: "Theme", layout: "Layout", radius: "Corner roundness", bold: "Typography", moreInfo: "Hover information", folioAccent: "Folio accent", folioBackground: "Folio dark background", folioLightBackground: "Folio light background", liquidGlass: "Glass intensity", liquidBackground: "Liquid background", liquidBackgroundImage: "Custom background", liquidTint: "Glass tint" };
+  const labels = { mode: "Appearance", palette: "Theme", layout: "Layout", radius: "Corner roundness", bold: "Typography", moreInfo: "Scroll information", folioAccent: "Folio accent", folioBackground: "Folio dark background", folioLightBackground: "Folio light background", liquidGlass: "Glass intensity", liquidBackground: "Liquid background", liquidBackgroundImage: "Custom background", liquidTint: "Glass tint" };
   showToast(`${labels[setting]} reset`);
 });
 
@@ -1554,8 +1626,11 @@ blueprintOutput.addEventListener("click", async (event) => {
   if (actionButton.dataset.blueprintAction === "matcher") useTask(blueprint.goal);
 });
 
-window.addEventListener("hashchange", () => showPage(location.hash.slice(1) || "tools", false));
+window.addEventListener("hashchange", () => showPage(location.hash.slice(1) || "home", false));
 window.addEventListener("ai-scouter-toast", (event) => showToast(event.detail || "Account updated"));
+window.addEventListener("ai-scouter-auth-change", (event) => {
+  if (event.detail?.signedIn) completeWelcome();
+});
 window.addEventListener("ai-scouter-account-data", (event) => {
   const data = event.detail || {};
   if (data.preferences && typeof data.preferences === "object") {
@@ -1568,4 +1643,5 @@ window.addEventListener("ai-scouter-account-data", (event) => {
   renderDirectory(); renderSavedTools(); renderFolioDashboard(); renderSplitWorkspace(); applyDirectoryFilters();
 });
 applyAppearance({ save: false });
-showPage(location.hash.slice(1) || "tools", false);
+showPage(location.hash.slice(1) || "home", false);
+if (document.documentElement.dataset.visitor === "new") localStorage.setItem(welcomeSeenKey, "1");

@@ -17,8 +17,9 @@
       (() => {
         const defaults = { mode: "light", palette: "default", layout: "catalog", radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2 };
         let preferences = defaults;
+        const storedPreferencesRaw = localStorage.getItem("ai-scouter-preferences");
         try {
-          const stored = JSON.parse(localStorage.getItem("ai-scouter-preferences") || "{}");
+          const stored = JSON.parse(storedPreferencesRaw || "{}");
           preferences = { ...defaults, ...stored };
           if (String(preferences.folioLightBackground).toLowerCase() === "#fbfcf8") preferences.folioLightBackground = defaults.folioLightBackground;
           if (preferences.palette === "folio-scouter") preferences.palette = "folio";
@@ -35,6 +36,11 @@
           }
         } catch {}
         const root = document.documentElement;
+        const returningVisitor = localStorage.getItem("ai-scouter-welcome-seen") === "1"
+          || storedPreferencesRaw !== null
+          || localStorage.getItem("ai-scouter-saved") !== null
+          || localStorage.getItem("ai-scouter-blueprints") !== null;
+        root.dataset.visitor = returningVisitor ? "returning" : "new";
         const dark = preferences.mode === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : preferences.mode === "dark";
         const effectiveMode = dark ? "dark" : "light";
         root.dataset.theme = effectiveMode;
@@ -103,9 +109,9 @@
         root.style.colorScheme = effectiveMode;
       })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=20261127a" />
-    <script src="/app.js?v=20261127a" type="module"></script>
-    <script src="/auth.js?v=20261127a" type="module"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261128a" />
+    <script src="/app.js?v=20261128a" type="module"></script>
+    <script src="/auth.js?v=20261128a" type="module"></script>
     <title>AI Scouter — Find the right AI for the job</title>
   </head>
   <body>
@@ -113,12 +119,12 @@
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-top">
-          <a class="brand" href="#tools" data-page-link="tools" aria-label="AI Scouter home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI Scouter<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
+          <a class="brand" href="#home" data-page-link="home" aria-label="AI Scouter home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI Scouter<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">◫</button>
           <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation">×</button>
         </div>
         <nav aria-label="Primary navigation">
-          <a href="#tools" data-page-link="tools" class="nav-link active"><span aria-hidden="true">⌂</span>Home</a>
+          <a href="#home" data-page-link="home" class="nav-link active"><span aria-hidden="true">⌂</span>Home</a>
           <p>Discover</p>
           <a href="#tools" data-page-link="tools" class="nav-link"><span aria-hidden="true">✦</span>AI Tools</a>
           <a href="#stacks" data-page-link="stacks" class="nav-link"><span aria-hidden="true">▱</span>Stacks</a>
@@ -144,12 +150,24 @@
 
       <div class="workspace">
         <header class="mobile-header">
-          <a class="brand" href="#tools" data-page-link="tools" aria-label="AI Scouter home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI Scouter<span class="folio-brand-dot" aria-hidden="true"></span></strong></span></a>
+          <a class="brand" href="#home" data-page-link="home" aria-label="AI Scouter home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI Scouter<span class="folio-brand-dot" aria-hidden="true"></span></strong></span></a>
           <div class="mobile-actions"><button class="account-trigger account-mobile" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">S</span><b data-account-label>Sign in</b></button><button class="menu-button" id="menu-button" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button></div>
         </header>
 
         <main id="main-content">
-          <div class="app-page active" data-page="tools">
+          <div class="app-page active" data-page="home">
+            <div id="home-welcome-host"></div>
+            <section class="home-dashboard" id="home-dashboard" aria-labelledby="home-dashboard-title">
+              <header class="dashboard-header"><div><span class="section-kicker">YOUR AI WORKSPACE</span><h1 id="home-dashboard-title">Choose the next move with clarity.</h1><p>Start a task, revisit saved tools, or continue building a workflow from one focused dashboard.</p></div><button class="dashboard-primary" type="button" data-dashboard-target="matcher">Scout a task</button></header>
+              <div class="dashboard-metrics" aria-label="Workspace overview"><article><span>CATALOG</span><strong>17</strong><small>evaluated AI tools</small></article><article><span>SAVED</span><strong id="dashboard-saved-count">0</strong><small>tools in your shortlist</small></article><article><span>METHOD</span><strong>6</strong><small>fit dimensions</small></article><article><span>STATUS</span><strong>Ready</strong><small>local matcher available</small></article></div>
+              <div class="dashboard-grid">
+                <section class="dashboard-panel dashboard-start"><div class="dashboard-panel-head"><div><span>QUICK START</span><h2>What are you working on?</h2></div><button type="button" data-go-page="use-cases">All use cases</button></div><div class="dashboard-task-grid"><button type="button" data-use-task="Research current competitors and create a cited market brief with risks and recommendations."><i>01</i><b>Research a decision</b><span>Current sources, comparison, and a clear recommendation.</span></button><button type="button" data-use-task="Build and debug a responsive website from my design brief, then test the result."><i>02</i><b>Build software</b><span>Plan, implement, test, and review a practical build.</span></button><button type="button" data-use-task="Turn my notes into a polished article while preserving my tone and intended audience."><i>03</i><b>Create content</b><span>Move from rough context to a polished final deliverable.</span></button></div></section>
+                <section class="dashboard-panel dashboard-saved"><div class="dashboard-panel-head"><div><span>YOUR SHORTLIST</span><h2>Saved tools</h2></div><button type="button" data-go-page="saved">View all</button></div><div class="dashboard-saved-list" id="dashboard-saved-tools"></div></section>
+                <section class="dashboard-panel dashboard-map"><div class="dashboard-panel-head"><div><span>EXPLORE</span><h2>Navigate the catalog</h2></div></div><div class="dashboard-map-grid"><button type="button" data-dashboard-target="directory"><b>Browse tools</b><span>Search the full directory.</span></button><button type="button" data-go-page="stacks"><b>AI stacks</b><span>Combine focused tools.</span></button><button type="button" data-go-page="compare"><b>Compare</b><span>Inspect tradeoffs side by side.</span></button><button type="button" data-go-page="workflows"><b>Workflows</b><span>Use repeatable playbooks.</span></button></div></section>
+              </div>
+            </section>
+          </div>
+          <div class="app-page" data-page="tools">
           <section class="folio-dashboard" id="folio-dashboard" aria-label="AI Scouter Folio dashboard">
             <header class="folio-topbar">
               <div class="folio-crumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
@@ -189,22 +207,22 @@
               </div>
               <header class="standard-home-nav">
                 <a class="standard-home-brand" href="#standard-home" aria-label="AI Scouter welcome"><span class="standard-home-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI Scouter</strong><small>Choose with clarity</small></span></a>
-                <nav aria-label="Welcome page"><a href="#matcher">Matcher</a><a href="#directory">Directory</a><button type="button" data-go-page="stacks">Stacks</button><a href="#how-it-works">How it works</a></nav>
+                <nav aria-label="Welcome page"><a href="#tools" data-welcome-target="matcher">Matcher</a><a href="#tools" data-welcome-target="directory">Directory</a><button type="button" data-go-page="stacks">Stacks</button><a href="#tools" data-welcome-target="how-it-works">How it works</a></nav>
               </header>
               <div class="standard-home-content">
                 <div class="standard-home-copy">
                   <span class="standard-home-kicker">A clearer way to choose AI</span>
                   <h1 id="standard-home-title">Scout.<br />Compare.<br /><em>Choose.</em></h1>
                   <p>Describe the work in front of you, inspect the tradeoffs that matter, and build a practical AI stack without the clutter.</p>
-                  <div class="standard-home-actions"><a class="standard-home-primary" href="#matcher">Scout your task</a><a class="standard-home-secondary" href="#directory">Browse tools</a></div>
+                  <div class="standard-home-actions"><a class="standard-home-primary" href="#tools" data-welcome-target="matcher">Scout your task</a><a class="standard-home-secondary" href="#tools" data-welcome-target="directory">Browse tools</a></div>
                   <div class="standard-home-proof" aria-label="AI Scouter highlights"><span><strong>17</strong><small>tools in the catalog</small></span><span><strong>6</strong><small>fit dimensions</small></span><span><strong>1</strong><small>workspace to sync</small></span></div>
                 </div>
                 <aside class="standard-launch-card" aria-labelledby="standard-launch-title">
                   <div class="standard-launch-topline"><span>START HERE</span><i><b></b>Matcher ready</i></div>
                   <h2 id="standard-launch-title">Where do you want to begin?</h2>
                   <div class="standard-launch-options">
-                    <a href="#matcher"><span aria-hidden="true">01</span><b>Find my AI<small>Match a tool to your task</small></b><i aria-hidden="true">+</i></a>
-                    <a href="#directory"><span aria-hidden="true">02</span><b>Browse AI tools<small>Explore the full catalog</small></b><i aria-hidden="true">+</i></a>
+                    <a href="#tools" data-welcome-target="matcher"><span aria-hidden="true">01</span><b>Find my AI<small>Match a tool to your task</small></b><i aria-hidden="true">+</i></a>
+                    <a href="#tools" data-welcome-target="directory"><span aria-hidden="true">02</span><b>Browse AI tools<small>Explore the full catalog</small></b><i aria-hidden="true">+</i></a>
                     <button type="button" data-go-page="stacks"><span aria-hidden="true">03</span><b>Build a stack<small>Combine tools that work together</small></b><i aria-hidden="true">+</i></button>
                   </div>
                   <button class="standard-home-signin account-trigger" type="button"><span>Sign in to sync your workspace</span><b aria-hidden="true">+</b></button>
@@ -217,21 +235,16 @@
             <section class="standard-home-paths" id="standard-paths" aria-labelledby="standard-paths-title">
               <div class="standard-section-heading"><span>CHOOSE YOUR PATH</span><h2 id="standard-paths-title">From question to confident choice.</h2><p>Start with the part of the decision you need help with. Every path keeps the evidence and tradeoffs visible.</p></div>
               <div class="standard-path-grid">
-                <a class="standard-path-card standard-path-scout" href="#matcher"><span>Match a task</span><h3>Scout the right starting point.</h3><p>Turn a plain-language goal into a ranked, explainable set of tools.</p><div aria-hidden="true"><i>Task</i><b>Best fit</b><i>Tradeoffs</i></div><strong>Open the matcher</strong></a>
-                <a class="standard-path-card standard-path-compare" href="#directory"><span>Explore the field</span><h3>See the catalog clearly.</h3><p>Search by product, task, or output and inspect what each tool does best.</p><div aria-hidden="true"><i>Research</i><i>Code</i><i>Media</i></div><strong>Browse the directory</strong></a>
+                <a class="standard-path-card standard-path-scout" href="#tools" data-welcome-target="matcher"><span>Match a task</span><h3>Scout the right starting point.</h3><p>Turn a plain-language goal into a ranked, explainable set of tools.</p><div aria-hidden="true"><i>Task</i><b>Best fit</b><i>Tradeoffs</i></div><strong>Open the matcher</strong></a>
+                <a class="standard-path-card standard-path-compare" href="#tools" data-welcome-target="directory"><span>Explore the field</span><h3>See the catalog clearly.</h3><p>Search by product, task, or output and inspect what each tool does best.</p><div aria-hidden="true"><i>Research</i><i>Code</i><i>Media</i></div><strong>Browse the directory</strong></a>
                 <button class="standard-path-card standard-path-stack" type="button" data-go-page="stacks"><span>Build a workflow</span><h3>Combine focused tools.</h3><p>Use a researcher, maker, and reviewer instead of forcing one tool to do everything.</p><div aria-hidden="true"><i>Find</i><b>+</b><i>Make</i><b>+</b><i>Review</i></div><strong>Explore AI stacks</strong></button>
               </div>
             </section>
             <section class="standard-home-spotlight" aria-labelledby="standard-spotlight-title">
               <div class="standard-ai-visual" aria-hidden="true"><i class="standard-ai-ring standard-ai-ring-one"></i><i class="standard-ai-ring standard-ai-ring-two"></i><i class="standard-ai-ring standard-ai-ring-three"></i><b>AI</b><span class="standard-ai-chip standard-ai-chip-one">Strongest fit</span><span class="standard-ai-chip standard-ai-chip-two">Tradeoffs clear</span><span class="standard-ai-chip standard-ai-chip-three">Official source</span></div>
-              <div class="standard-spotlight-copy"><span>THE AI SCOUTER METHOD</span><h2 id="standard-spotlight-title">Ask. Compare. Move forward.</h2><p>AI Scouter weighs the task, the output, your priorities, budget, and privacy needs. You get a recommendation you can inspect instead of a black-box answer.</p><a href="#matcher">Try the matcher</a></div>
+              <div class="standard-spotlight-copy"><span>THE AI SCOUTER METHOD</span><h2 id="standard-spotlight-title">Ask. Compare. Move forward.</h2><p>AI Scouter weighs the task, the output, your priorities, budget, and privacy needs. You get a recommendation you can inspect instead of a black-box answer.</p><a href="#tools" data-welcome-target="matcher">Try the matcher</a></div>
             </section>
           </section>
-          <section class="page-hero" id="top" aria-labelledby="page-title">
-            <div class="title-row"><div class="title-icon" aria-hidden="true">✦</div><div><span class="overline">AI TOOL DISCOVERY</span><h1 id="page-title">Discover AI Tools</h1><p><strong>Find the right AI. Move with confidence.</strong></p></div></div>
-            <div class="hero-status"><i></i><span>Matcher ready</span></div>
-          </section>
-
           <section class="split-workbench" id="split-workbench" aria-labelledby="split-title">
             <header class="split-workbench-head">
               <div><span class="section-kicker">SIDE-BY-SIDE WORKSPACE</span><h2 id="split-title">Compare the fit, not just the features.</h2><p>Keep the catalog and a complete tool profile in view at the same time.</p></div>
@@ -387,7 +400,7 @@
                   <button type="button" class="theme-option" data-palette-option="atlas" aria-pressed="false"><i class="theme-preview theme-atlas"><b></b><em></em><span></span></i><strong>Atlas</strong><small>AI operations desk</small></button>
                   <button type="button" class="theme-option" data-palette-option="liquid" aria-pressed="false"><i class="theme-preview theme-liquid"><b></b><em></em><span></span></i><strong>Liquid Glass</strong><small>macOS-inspired glass</small></button>
                   <button type="button" class="theme-option" data-palette-option="creations" aria-pressed="false"><i class="theme-preview theme-creations"><b></b><em></em><span></span></i><strong>CG Creations</strong><small>Digital playground</small></button>
-                  <button type="button" class="theme-option" data-palette-option="signal" aria-pressed="false"><i class="theme-preview theme-signal"><b></b><em></em><span></span></i><strong>Signal</strong><small>Bento command deck</small></button>
+                  <button type="button" class="theme-option" id="signal-theme-option" data-palette-option="signal" aria-pressed="false" hidden><i class="theme-preview theme-signal"><b></b><em></em><span></span></i><strong>Signal</strong><small>Bento command deck</small></button>
                   <button type="button" class="theme-option" data-palette-option="nova" aria-pressed="false"><i class="theme-preview theme-nova"><b></b><em></em><span></span></i><strong>Nova</strong><small>Spatial AI workspace</small></button>
                 </div></section>
                 <section class="settings-card advanced-theme-settings"><div class="settings-card-head"><div><span>ADVANCED THEMES</span><h2>Protected theme vault</h2><p>Specialized reference themes are kept behind a session-only password.</p></div><span class="vault-status" id="advanced-theme-status">Locked</span></div><form class="advanced-theme-lock" id="advanced-theme-form"><label for="advanced-theme-password">Password</label><div><input id="advanced-theme-password" type="password" autocomplete="off" spellcheck="false" placeholder="Enter advanced password" /><button type="submit">Unlock</button></div><p id="advanced-theme-message" role="status" aria-live="polite"></p></form><div class="advanced-theme-vault" id="advanced-theme-vault" hidden><button type="button" class="theme-option" data-palette-option="folio" aria-pressed="false"><i class="theme-preview theme-folio"><b></b><em></em><span></span></i><strong>Folio</strong><small>Protected reference theme</small></button><button class="vault-lock-button" id="advanced-theme-lock-button" type="button">Lock advanced themes</button></div></section>
@@ -396,7 +409,7 @@
                   <button type="button" class="layout-option" data-layout-option="split" aria-pressed="false"><i class="layout-preview layout-split"><span></span><span></span><span></span></i><strong>Side by side</strong><small>List + tool profile</small></button>
                   <button type="button" class="layout-option" data-layout-option="compact" aria-pressed="false"><i class="layout-preview layout-compact"><span></span><span></span><span></span></i><strong>Compact</strong><small>Dense tool rows</small></button>
                 </div></section>
-                <section class="settings-card compact-setting" id="hover-info-settings"><div><span>TOOL DETAILS</span><h2>More information when hovering</h2><p>Reveal capabilities, strengths, and tradeoffs on cards and rows. Side by Side already shows the full profile.</p></div><div class="setting-control-row"><label class="switch-control"><input id="hover-info-toggle" type="checkbox" /><span><i></i></span><b id="hover-info-label">Off</b></label><button class="setting-reset" type="button" data-reset-setting="moreInfo">Reset</button></div></section>
+                <section class="settings-card compact-setting" id="hover-info-settings"><div><span>TOOL DETAILS</span><h2>More information on scroll</h2><p>When enabled, hover over a card and scroll down to reveal capabilities, strengths, and tradeoffs. Side by Side already shows the full profile.</p></div><div class="setting-control-row"><label class="switch-control"><input id="hover-info-toggle" type="checkbox" /><span><i></i></span><b id="hover-info-label">Off</b></label><button class="setting-reset" type="button" data-reset-setting="moreInfo">Reset</button></div></section>
                 <section class="settings-card folio-color-setting" id="folio-color-setting" hidden><div class="folio-color-intro"><span>FOLIO COLORS</span><h2>Customize the fixed theme</h2><p>Folio’s typography, radius, and spacing stay fixed. Its layout, accent, and background remain independently selectable.</p></div><div class="folio-color-controls"><div class="color-setting-row"><label class="color-control"><input id="folio-accent" type="color" value="#afca7d" aria-label="Folio accent color" /><span><b>Accent color</b><small id="folio-color-value">#AFCA7D</small></span></label><button class="setting-reset" type="button" data-reset-setting="folioAccent">Reset</button></div><div class="color-setting-row"><label class="color-control"><input id="folio-background" type="color" value="#0f1711" aria-label="Folio background color" /><span><b>Background color</b><small id="folio-background-value">#0F1711</small></span></label><button class="setting-reset" type="button" data-reset-setting="folioBackground">Reset</button></div></div></section>
                 <section class="settings-card liquid-settings" id="liquid-settings" hidden>
                   <div class="settings-card-head"><div><span>LIQUID GLASS</span><h2>Glass and contrast</h2><p>Adjust the clear material over a mode-aware canvas: white in Light mode and black in Dark mode.</p></div><strong>Golden Gate</strong></div>
@@ -435,12 +448,12 @@
                 <section class="settings-card compact-setting" id="type-settings"><div><span>TYPOGRAPHY</span><h2>Bold interface text</h2><p>Use stronger headings and controls, or choose a quieter weight.</p></div><div class="setting-control-row"><label class="switch-control"><input id="bold-toggle" type="checkbox" /><span><i></i></span><b id="bold-label">Regular</b></label><button class="setting-reset" type="button" data-reset-setting="bold">Reset</button></div></section>
                 <button class="reset-settings" id="reset-settings" type="button">Reset appearance settings</button>
               </div>
-              <aside class="settings-preview" aria-label="Theme preview"><div class="preview-window"><div class="preview-top"><i></i><i></i><i></i><span>AI Scouter</span></div><div class="preview-body"><small>LIVE PREVIEW</small><h2>Find the right AI. Move with confidence.</h2><p>Your appearance settings update this preview and the full interface instantly.</p><div class="preview-search"><span>⌕</span><i></i></div><div class="preview-cards"><article><i></i><b></b><span></span></article><article><i></i><b></b><span></span></article></div><button type="button" data-go-page="tools">Explore tools</button></div></div></aside>
+              <aside class="settings-preview" aria-label="Theme preview"><div class="preview-window"><div class="preview-top"><i></i><button id="signal-preview-control" type="button" aria-label="Preview window control"></button><i></i><span>AI Scouter</span></div><div class="preview-body"><small>LIVE PREVIEW</small><h2>Find the right AI. Move with confidence.</h2><p>Your appearance settings update this preview and the full interface instantly.</p><div class="preview-search"><span>⌕</span><i></i></div><div class="preview-cards"><article><i></i><b></b><span></span></article><article><i></i><b></b><span></span></article></div><button type="button" data-go-page="tools">Explore tools</button></div></div></aside>
             </div>
           </section>
         </main>
 
-        <footer><div><strong>AI Scouter</strong><p>Find the right AI. Move with confidence.</p></div><small>Product capabilities and plans change quickly. Verify current features, pricing, and data policies before choosing or purchasing a tool.</small><a href="#tools" data-page-link="tools">Back home ↑</a><small class="folio-credit">Credits of the Folio theme go to Felix Koiviestoinen.</small></footer>
+        <footer><div><strong>AI Scouter</strong><p>Find the right AI. Move with confidence.</p></div><small>Product capabilities and plans change quickly. Verify current features, pricing, and data policies before choosing or purchasing a tool.</small><a href="#home" data-page-link="home">Back home ↑</a><small class="folio-credit">Credits of the Folio theme go to Felix Koiviestoinen.</small></footer>
       </div>
     </div>
     <dialog class="tool-dialog" id="tool-dialog"><button class="dialog-close" id="dialog-close" type="button" aria-label="Close tool details">×</button><div id="dialog-content"></div></dialog>
