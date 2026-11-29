@@ -300,6 +300,8 @@ const radiusRange = document.querySelector("#radius-range");
 const radiusOutput = document.querySelector("#radius-output");
 const boldToggle = document.querySelector("#bold-toggle");
 const boldLabel = document.querySelector("#bold-label");
+const floatingSidebarToggle = document.querySelector("#floating-sidebar-toggle");
+const floatingSidebarLabel = document.querySelector("#floating-sidebar-label");
 const hoverInfoToggle = document.querySelector("#hover-info-toggle");
 const hoverInfoLabel = document.querySelector("#hover-info-label");
 const cornerSettings = document.querySelector("#corner-settings");
@@ -361,7 +363,7 @@ let savedToolIds = new Set(JSON.parse(localStorage.getItem("ai-scouter-saved") |
 let comparedToolIds = ["chatgpt", "claude"];
 const folioVaultKey = "ai-scouter-folio-vault";
 let folioVaultUnlocked = sessionStorage.getItem(folioVaultKey) === "unlocked";
-const appearanceDefaults = { mode: "light", palette: "default", layout: "catalog", radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2 };
+const appearanceDefaults = { mode: "light", palette: "default", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2 };
 let appearancePreferences = { ...appearanceDefaults };
 const syncAccountData = () => window.AIScouterAuth?.syncAppData();
 const isFolioPalette = (palette) => palette === "folio";
@@ -983,6 +985,8 @@ function syncSettingsControls() {
   boldToggle.checked = appearancePreferences.bold;
   boldToggle.disabled = folioLocked;
   boldLabel.textContent = folioLocked ? "Fixed bold" : (appearancePreferences.bold ? "Bold" : "Regular");
+  floatingSidebarToggle.checked = appearancePreferences.floatingSidebar;
+  floatingSidebarLabel.textContent = appearancePreferences.floatingSidebar ? "On" : "Off";
   hoverInfoToggle.checked = appearancePreferences.moreInfo;
   hoverInfoLabel.textContent = appearancePreferences.moreInfo ? "On" : "Off";
   cornerSettings.classList.toggle("locked-setting", folioLocked);
@@ -1022,6 +1026,7 @@ function applyAppearance({ save = true } = {}) {
   const folioLocked = isFolioPalette(appearancePreferences.palette);
   root.dataset.palette = appearancePreferences.palette;
   root.dataset.layout = appearancePreferences.layout;
+  root.dataset.floatingSidebar = String(appearancePreferences.floatingSidebar);
   root.dataset.moreInfo = String(appearancePreferences.moreInfo);
   if (!appearancePreferences.moreInfo || appearancePreferences.layout === "split") {
     document.querySelectorAll(".directory-card[data-scroll-info]").forEach((card) => delete card.dataset.scrollInfo);
@@ -1460,6 +1465,11 @@ boldToggle.addEventListener("change", () => {
   applyAppearance();
 });
 
+floatingSidebarToggle.addEventListener("change", () => {
+  appearancePreferences.floatingSidebar = floatingSidebarToggle.checked;
+  applyAppearance();
+});
+
 hoverInfoToggle.addEventListener("change", () => {
   appearancePreferences.moreInfo = hoverInfoToggle.checked;
   applyAppearance();
@@ -1573,7 +1583,7 @@ document.querySelector(".settings-list").addEventListener("click", (event) => {
     liquidBackgroundUpload.value = "";
   }
   applyAppearance();
-  const labels = { mode: "Appearance", palette: "Theme", layout: "Layout", radius: "Corner roundness", bold: "Typography", moreInfo: "Scroll information", folioAccent: "Folio accent", folioBackground: "Folio dark background", folioLightBackground: "Folio light background", liquidGlass: "Glass intensity", liquidBackground: "Liquid background", liquidBackgroundImage: "Custom background", liquidTint: "Glass tint" };
+  const labels = { mode: "Appearance", palette: "Theme", layout: "Layout", floatingSidebar: "Floating side panel", radius: "Corner roundness", bold: "Typography", moreInfo: "Scroll information", folioAccent: "Folio accent", folioBackground: "Folio dark background", folioLightBackground: "Folio light background", liquidGlass: "Glass intensity", liquidBackground: "Liquid background", liquidBackgroundImage: "Custom background", liquidTint: "Glass tint" };
   showToast(`${labels[setting]} reset`);
 });
 
