@@ -341,7 +341,13 @@ const advancedThemeVault = document.querySelector("#advanced-theme-vault");
 const advancedThemeStatus = document.querySelector("#advanced-theme-status");
 const advancedThemeLockButton = document.querySelector("#advanced-theme-lock-button");
 const signalPreviewControl = document.querySelector("#signal-preview-control");
-const signalThemeOption = document.querySelector("#signal-theme-option");
+const folioSearchBackup = document.querySelector("#folio-search-backup");
+const folioAccessDialog = document.querySelector("#folio-access-dialog");
+const folioAccessForm = document.querySelector("#folio-access-form");
+const folioAccessPassword = document.querySelector("#folio-access-password");
+const folioAccessMessage = document.querySelector("#folio-access-message");
+const folioAccessClose = document.querySelector("#folio-access-close");
+const folioAccessCancel = document.querySelector("#folio-access-cancel");
 const homeWelcomeHost = document.querySelector("#home-welcome-host");
 const standardHome = document.querySelector("#standard-home");
 const dashboardSavedCount = document.querySelector("#dashboard-saved-count");
@@ -718,6 +724,30 @@ function syncAdvancedThemeVault() {
   advancedThemeStatus.textContent = folioVaultUnlocked ? "Unlocked for this session" : "Locked";
   advancedThemeMessage.textContent = "";
   if (!folioVaultUnlocked) advancedThemePassword.value = "";
+}
+
+function activateFolioTheme() {
+  appearancePreferences.palette = "folio";
+  appearancePreferences.layout = "split";
+  applyAppearance();
+}
+
+function openFolioAccess() {
+  if (folioVaultUnlocked) {
+    activateFolioTheme();
+    showToast("Folio theme opened");
+    return;
+  }
+  folioAccessPassword.value = "";
+  folioAccessMessage.textContent = "";
+  folioAccessDialog.showModal();
+  window.setTimeout(() => folioAccessPassword.focus(), 30);
+}
+
+function unlockFolioSession() {
+  folioVaultUnlocked = true;
+  sessionStorage.setItem(folioVaultKey, "unlocked");
+  syncAdvancedThemeVault();
 }
 
 function toggleSavedTool(toolId) {
@@ -1344,11 +1374,26 @@ document.querySelector("#theme-grid").addEventListener("click", (event) => {
   applyAppearance();
 });
 
-signalPreviewControl.addEventListener("click", () => {
-  const reveal = signalThemeOption.hidden;
-  signalThemeOption.hidden = !reveal;
-  signalPreviewControl.setAttribute("aria-pressed", String(reveal));
-  if (reveal) showToast("An additional theme is now available");
+signalPreviewControl.addEventListener("click", openFolioAccess);
+folioSearchBackup.addEventListener("click", openFolioAccess);
+
+folioAccessForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (folioAccessPassword.value !== "SDE4t3am") {
+    folioAccessMessage.textContent = "That password is not correct.";
+    folioAccessPassword.select();
+    return;
+  }
+  unlockFolioSession();
+  folioAccessDialog.close();
+  activateFolioTheme();
+  showToast("Folio theme unlocked for this session");
+});
+
+folioAccessClose.addEventListener("click", () => folioAccessDialog.close());
+folioAccessCancel.addEventListener("click", () => folioAccessDialog.close());
+folioAccessDialog.addEventListener("click", (event) => {
+  if (event.target === folioAccessDialog) folioAccessDialog.close();
 });
 
 advancedThemeForm.addEventListener("submit", (event) => {
@@ -1358,9 +1403,7 @@ advancedThemeForm.addEventListener("submit", (event) => {
     advancedThemePassword.select();
     return;
   }
-  folioVaultUnlocked = true;
-  sessionStorage.setItem(folioVaultKey, "unlocked");
-  syncAdvancedThemeVault();
+  unlockFolioSession();
   showToast("Advanced themes unlocked for this session");
 });
 
