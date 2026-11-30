@@ -334,12 +334,6 @@ const splitFilterBar = document.querySelector("#split-filter-bar");
 const splitToolList = document.querySelector("#split-tool-list");
 const splitToolDetail = document.querySelector("#split-tool-detail");
 const splitCount = document.querySelector("#split-count");
-const advancedThemeForm = document.querySelector("#advanced-theme-form");
-const advancedThemePassword = document.querySelector("#advanced-theme-password");
-const advancedThemeMessage = document.querySelector("#advanced-theme-message");
-const advancedThemeVault = document.querySelector("#advanced-theme-vault");
-const advancedThemeStatus = document.querySelector("#advanced-theme-status");
-const advancedThemeLockButton = document.querySelector("#advanced-theme-lock-button");
 const signalPreviewControl = document.querySelector("#signal-preview-control");
 const folioSearchBackup = document.querySelector("#folio-search-backup");
 const folioAccessDialog = document.querySelector("#folio-access-dialog");
@@ -718,14 +712,6 @@ function renderSplitWorkspace() {
     <footer class="split-profile-actions"><span>Review current features and policies on the official product site.</span><a href="${tool.url}" target="_blank" rel="noopener noreferrer">Visit ${tool.name}</a></footer>`;
 }
 
-function syncAdvancedThemeVault() {
-  advancedThemeForm.hidden = folioVaultUnlocked;
-  advancedThemeVault.hidden = !folioVaultUnlocked;
-  advancedThemeStatus.textContent = folioVaultUnlocked ? "Unlocked for this session" : "Locked";
-  advancedThemeMessage.textContent = "";
-  if (!folioVaultUnlocked) advancedThemePassword.value = "";
-}
-
 function activateFolioTheme() {
   appearancePreferences.palette = "folio";
   appearancePreferences.layout = "split";
@@ -747,7 +733,6 @@ function openFolioAccess() {
 function unlockFolioSession() {
   folioVaultUnlocked = true;
   sessionStorage.setItem(folioVaultKey, "unlocked");
-  syncAdvancedThemeVault();
 }
 
 function toggleSavedTool(toolId) {
@@ -1046,7 +1031,6 @@ function syncSettingsControls() {
     button.setAttribute("aria-pressed", String(selected));
   });
   liquidBackgroundClear.disabled = !uploadedBackground;
-  syncAdvancedThemeVault();
 }
 
 function applyAppearance({ save = true } = {}) {
@@ -1394,33 +1378,6 @@ folioAccessClose.addEventListener("click", () => folioAccessDialog.close());
 folioAccessCancel.addEventListener("click", () => folioAccessDialog.close());
 folioAccessDialog.addEventListener("click", (event) => {
   if (event.target === folioAccessDialog) folioAccessDialog.close();
-});
-
-advancedThemeForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (advancedThemePassword.value !== "SDE4t3am") {
-    advancedThemeMessage.textContent = "That password is not correct.";
-    advancedThemePassword.select();
-    return;
-  }
-  unlockFolioSession();
-  showToast("Advanced themes unlocked for this session");
-});
-
-advancedThemeVault.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-palette-option]");
-  if (!button) return;
-  appearancePreferences.palette = button.dataset.paletteOption;
-  appearancePreferences.layout = "split";
-  applyAppearance();
-});
-
-advancedThemeLockButton.addEventListener("click", () => {
-  folioVaultUnlocked = false;
-  sessionStorage.removeItem(folioVaultKey);
-  syncAdvancedThemeVault();
-  advancedThemePassword.focus();
-  showToast("Advanced themes locked");
 });
 
 document.querySelector("#layout-grid").addEventListener("click", (event) => {
