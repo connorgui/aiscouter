@@ -128,6 +128,7 @@
           <a href="#home" data-page-link="home" class="nav-link active"><span aria-hidden="true">⌂</span>Home</a>
           <p>Discover</p>
           <a href="#tools" data-page-link="tools" class="nav-link"><span aria-hidden="true">✦</span>AI Tools</a>
+          <a href="#chat" data-page-link="chat" class="nav-link"><span aria-hidden="true">◉</span>AI Chat</a>
           <a href="#stacks" data-page-link="stacks" class="nav-link"><span aria-hidden="true">▱</span>Stacks</a>
           <a href="#compare" data-page-link="compare" class="nav-link"><span aria-hidden="true">⇄</span>Compare</a>
           <p>Build</p>
@@ -270,6 +271,7 @@
                 <button class="match-button" type="submit"><span>Find my AI</span><b aria-hidden="true">→</b></button>
               </div>
               <div class="task-meta"><span id="task-help">Tell us what the output should look like.</span><span class="error-message" id="task-error"></span><span id="character-count">0 / 320</span></div>
+              <div class="raptolio-model-bar"><div><span>RAPTOLIO MODEL</span><strong id="matcher-model-description">Fast recommendations for everyday searches.</strong></div><label><span class="sr-only">Choose a Raptolio model</span><select id="matcher-model" data-model-select aria-label="Choose a Raptolio model"></select></label><button type="button" data-go-page="chat">Open AI Chat →</button></div>
               <div class="match-modes" aria-label="Tool views"><button class="view-button active" type="button" data-view-filter="all">✦ For you</button><button class="view-button" type="button" data-view-filter="general">↗ Generalists</button><button class="view-button" type="button" data-view-filter="specialist">◉ Specialists</button><button class="view-button" type="button" data-view-filter="media">◷ Creative</button><span class="verified-label">✓ Official links only</span></div>
               <fieldset class="category-field"><legend>Task type</legend><div class="pill-scroll choice-grid category-grid" id="category-grid">
                 <label><input type="radio" name="category" value="writing" /><span>✎ Writing</span></label><label><input type="radio" name="category" value="coding" /><span>⌘ Coding</span></label><label><input type="radio" name="category" value="research" /><span>⌕ Research</span></label><label><input type="radio" name="category" value="data" /><span>↗ Data</span></label><label><input type="radio" name="category" value="image" /><span>▧ Images</span></label><label><input type="radio" name="category" value="video" /><span>▻ Video</span></label><label><input type="radio" name="category" value="learning" /><span>◫ Learning</span></label><label><input type="radio" name="category" value="audio" /><span>◖ Audio</span></label>
@@ -285,6 +287,7 @@
           <section class="results-section" id="results" aria-labelledby="results-title" hidden>
             <div class="section-heading-row"><div><span class="section-kicker">YOUR MATCH</span><h2 id="results-title">Best-fit stack</h2></div><button class="text-button" id="reset-button" type="button">Start over ↺</button></div>
             <div id="privacy-alert" class="privacy-alert" hidden><strong>Sensitive task?</strong><span>Use only an organization-approved workspace and remove personal, client, medical, financial, or confidential details.</span></div>
+            <div class="raptolio-answer" id="ai-search-answer" aria-live="polite"></div>
             <div class="primary-result" id="primary-result" aria-live="polite"></div>
             <div class="alternatives"><div class="alternatives-heading"><h3>Strong alternatives</h3><p>Different tradeoffs, still a good fit.</p></div><div class="alternative-grid" id="alternative-grid"></div></div>
           </section>
@@ -292,6 +295,7 @@
           <section class="directory-section" id="directory" aria-labelledby="directory-title">
             <div class="section-heading-row directory-title-row"><div><span class="section-kicker">EXPLORE</span><h2 id="directory-title">Browse AI tools</h2><p>Start broad, then narrow the list by the work you need to do.</p></div><label class="tool-search"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Search AI tools…" autocomplete="off" /></label></div>
             <div class="directory-toolbar"><div class="filter-row" aria-label="Filter tools"><button type="button" class="filter-button active" data-filter="all" aria-pressed="true">All tools</button><button type="button" class="filter-button" data-filter="words" aria-pressed="false">✦ Words & research</button><button type="button" class="filter-button" data-filter="build" aria-pressed="false">⌘ Coding & automation</button><button type="button" class="filter-button" data-filter="media" aria-pressed="false">▧ Creative media</button></div><span class="tool-count" id="tool-count">Showing tools</span></div>
+            <div class="raptolio-answer directory-ai-answer" id="directory-ai-answer" aria-live="polite" hidden></div>
             <div class="tool-directory" id="tool-directory"></div>
           </section>
 
@@ -384,6 +388,18 @@
               <article><h2>Agent</h2><p>An AI system that can plan steps and use tools to complete more of a task on your behalf.</p></article>
             </div>
             <div class="resource-callout"><div><span class="section-kicker">QUICK GUIDE</span><h2>Not sure where to begin?</h2><p>Describe the actual result you need, include your constraints, and let the matcher narrow the field.</p></div><button type="button" data-go-page="tools">Open the matcher →</button></div>
+          </section>
+
+          <section class="app-page inner-page raptolio-chat-page" data-page="chat" aria-labelledby="raptolio-chat-title">
+            <div class="raptolio-chat-hero"><div><span class="section-kicker">RAPTOLIO INTELLIGENCE</span><h1 id="raptolio-chat-title">Ask, compare, and choose.</h1><p>Chat with a specialist assistant that knows the AI Scouter catalog and can turn any task into a practical shortlist.</p></div><label class="chat-model-select"><span>ACTIVE MODEL</span><select id="chat-model" data-model-select aria-label="Choose a Raptolio chat model"></select><small id="chat-model-description">Fast recommendations for everyday searches.</small></label></div>
+            <div class="raptolio-chat-shell">
+              <aside class="chat-model-rail"><span>MODEL FAMILY</span><div id="chat-model-list"></div><article><b>Instant first</b><p>Local recommendations appear immediately. Connected AI can enrich the answer when an API key is configured.</p></article></aside>
+              <section class="chat-conversation" aria-label="Raptolio AI conversation">
+                <div class="chat-messages" id="chat-messages" aria-live="polite"><article class="chat-message assistant"><span>R</span><div><small>Raptolio</small><p>What are you trying to accomplish? I can recommend tools, compare options, or help you design an AI workflow.</p></div></article></div>
+                <div class="chat-suggestions"><button type="button" data-chat-prompt="What is the best AI stack for researching competitors and creating a cited strategy brief?">Research a market</button><button type="button" data-chat-prompt="Which AI tools should I use to build and test a modern website?">Build a website</button><button type="button" data-chat-prompt="Compare ChatGPT, Claude, and Gemini for an everyday small business workflow.">Compare generalists</button></div>
+                <form class="chat-composer" id="chat-form"><label class="sr-only" for="chat-input">Message Raptolio</label><textarea id="chat-input" rows="2" maxlength="1200" placeholder="Ask Raptolio about a task, tool, or workflow…"></textarea><button type="submit"><span>Send</span><b aria-hidden="true">↑</b></button></form>
+              </section>
+            </div>
           </section>
 
           <section class="app-page inner-page settings-page" data-page="settings" aria-labelledby="settings-title">

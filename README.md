@@ -2,7 +2,7 @@
 
 AI Scouter recommends an AI product based on the work someone is trying to do. It weighs the task type, priorities, budget preference, and keywords in the brief. It also includes saved tools, side-by-side comparison, curated stacks, reusable workflows, use cases, skills, updates, and resources.
 
-Matching still runs entirely in the browser. Optional accounts sync saved tools, appearance preferences, and workflow blueprints between devices. Passwords are salted and hashed, login sessions use HttpOnly cookies, and production account data lives in PostgreSQL.
+Raptolio's instant matching engine runs in the browser, so search and chat recommendations appear without waiting for a network response. Five selectable model profiles—Spark, Max, Ultra, Magnesium, and Raptor Signature—apply different speed, quality, evidence, and depth priorities. An optional server-side AI provider can enrich chat answers in the background. Optional accounts sync saved tools, appearance preferences, and workflow blueprints between devices. Passwords are salted and hashed, login sessions use HttpOnly cookies, and production account data lives in PostgreSQL.
 
 ## Run locally
 
@@ -32,7 +32,13 @@ The included `render.yaml` describes both the Node Web Service and a PostgreSQL 
 4. Confirm `https://your-service.onrender.com/api/health` returns `{"ok":true,"database":"postgres","accounts":"ready"}` before inviting users to register.
 5. For a custom domain, open **Settings → Custom Domains**, add the domain, copy Render's DNS records into your registrar, and verify it in Render.
 
-The site is served by a small Node web server. When an AI API is added, store its key in Render under **Environment** (for example, `OPENAI_API_KEY`) and access it only from server-side code—never from browser JavaScript.
+The site is served by a small Node web server. To connect a compatible AI provider, add these Render environment variables:
+
+- `OPENAI_API_KEY` or `AI_API_KEY` — the secret provider key.
+- `AI_MODEL` — optional provider model ID; defaults to `gpt-4.1-mini`.
+- `AI_API_URL` — optional OpenAI-compatible chat-completions endpoint.
+
+The key is read only by `scripts/serve.mjs` and must never be added to browser JavaScript or committed to Git. Without a key, all five models continue using the instant local recommendation engine.
 
 ## Account behavior
 

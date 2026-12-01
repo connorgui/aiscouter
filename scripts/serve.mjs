@@ -65,7 +65,48 @@ function rateLimit(request) {
 async function handleApi(request, response, pathname) {
   try {
     if (request.method === "GET" && pathname === "/api/health") {
-      sendJson(response, 200, { ok: true, database: store.persistent ? "postgres" : "memory", accounts: accountsAvailable ? "ready" : "configuration-required" }); return true;
+      sendJson(response, 200, { ok: true, database: store.persistent ? "postgres" : "memory", accounts: accountsAvailable ? "ready" : "configuration-required", ai: (process.env.AI_API_KEY || process.env.OPENAI_API_KEY) ? "connected" : "instant-local" }); return true;
+    }
+    if (request.method === "POST" && pathname === "/api/ai") {
+      const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY || "";
+      if (!apiKey) throw httpError(503, "Connected AI is not configured. The instant local Raptolio engine is still available.");
+      const input = await readJson(request);
+      const message = String(input.message || "").trim().slice(0, 4_000);
+      if (!message) throw httpError(400, "A message is required.");
+      const modelNames = {
+        spark: "Raptolio Spark 1.0", max: "Raptolio Max 1.0", ultra: "Raptolio Ultra 1.0",
+        magnesium: "Magnesium 1.0", raptor: "Raptor Signature 1.0"
+      };
+      const selectedModel = modelNames[input.model] || modelNames.spark;
+      const recommendationContext = Array.isArray(input.recommendations) ? input.recommendations.slice(0, 6) : [];
+      const history = Array.isArray(input.history) ? input.history.slice(-8).map((item) => ({ role: item.role === "assistant" ? "assistant" : "user", content: String(item.content || "").slice(0, 2_000) })) : [];
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12_000);
+      let providerResponse;
+      try {
+        providerResponse = await fetch(process.env.AI_API_URL || "https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: process.env.AI_MODEL || "gpt-4.1-mini",
+            temperature: input.model === "raptor" ? 0.35 : 0.55,
+            max_tokens: input.model === "spark" ? 260 : input.model === "ultra" ? 700 : 480,
+            messages: [
+              { role: "system", content: `You are ${selectedModel}, the concise AI specialist inside Raptolio. Help users choose AI tools and design practical workflows. Use only the supplied catalog recommendations for product claims. State a favorite, explain tradeoffs, never invent pricing or features, and keep the answer easy to scan.` },
+              ...history,
+              { role: "user", content: `Question: ${message}\n\nCatalog recommendations:\n${JSON.stringify(recommendationContext)}` }
+            ]
+          })
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+      if (!providerResponse.ok) throw httpError(502, "The connected AI provider could not complete the request.");
+      const providerPayload = await providerResponse.json();
+      const answer = providerPayload.choices?.[0]?.message?.content || providerPayload.output_text || "";
+      if (!answer) throw httpError(502, "The connected AI provider returned an empty answer.");
+      sendJson(response, 200, { answer: String(answer).slice(0, 8_000), model: selectedModel }); return true;
     }
     if (!accountsAvailable && request.method === "GET" && pathname === "/api/auth/me") {
       sendJson(response, 200, { signedIn: false, username: null, profileData: null, unavailable: true }); return true;

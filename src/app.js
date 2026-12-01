@@ -351,6 +351,14 @@ const atlasCoverageLabel = document.querySelector("#atlas-coverage-label");
 const atlasActiveTool = document.querySelector("#atlas-active-tool");
 const atlasActiveType = document.querySelector("#atlas-active-type");
 const atlasSavedCount = document.querySelector("#atlas-saved-count");
+const aiSearchAnswer = document.querySelector("#ai-search-answer");
+const directoryAiAnswer = document.querySelector("#directory-ai-answer");
+const matcherModelDescription = document.querySelector("#matcher-model-description");
+const chatModelDescription = document.querySelector("#chat-model-description");
+const chatModelList = document.querySelector("#chat-model-list");
+const chatMessages = document.querySelector("#chat-messages");
+const chatForm = document.querySelector("#chat-form");
+const chatInput = document.querySelector("#chat-input");
 const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 const welcomeSeenKey = "ai-scouter-welcome-seen";
 if (homeWelcomeHost && standardHome) homeWelcomeHost.append(standardHome);
@@ -361,6 +369,7 @@ let selectedFolioToolId = "chatgpt";
 let selectedSplitToolId = "chatgpt";
 let savedToolIds = new Set(JSON.parse(localStorage.getItem("ai-scouter-saved") || "[]"));
 let comparedToolIds = ["chatgpt", "claude"];
+let selectedRaptolioModelId = localStorage.getItem("raptolio-model") || "spark";
 const folioVaultKey = "ai-scouter-folio-vault";
 let folioVaultUnlocked = sessionStorage.getItem(folioVaultKey) === "unlocked";
 const appearanceDefaults = { mode: "light", palette: "default", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2 };
@@ -430,6 +439,84 @@ const escapeHtml = (value) => value.replace(/[&<>'"]/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
 }[character]));
 
+const raptolioModels = {
+  spark: {
+    name: "Raptolio Spark 1.0",
+    short: "Spark",
+    speed: "Instant",
+    pickCount: 3,
+    description: "Fast recommendations for everyday searches.",
+    intro: "Here is the quickest strong route",
+    weights: { speed: 1.55, quality: 0.35, sources: 0.2, simple: 0.8 }
+  },
+  max: {
+    name: "Raptolio Max 1.0",
+    short: "Max",
+    speed: "Fast",
+    pickCount: 5,
+    description: "Balanced matching with clearer tradeoffs and more options.",
+    intro: "I balanced capability, ease of use, and task fit",
+    weights: { speed: 0.55, quality: 1, sources: 0.6, simple: 0.7 }
+  },
+  ultra: {
+    name: "Raptolio Ultra 1.0",
+    short: "Ultra",
+    speed: "Detailed",
+    pickCount: 6,
+    description: "Deeper comparison for complex or multi-step work.",
+    intro: "I mapped this as a deeper multi-tool decision",
+    weights: { speed: 0.2, quality: 1.45, sources: 0.9, simple: 0.25 }
+  },
+  magnesium: {
+    name: "Magnesium 1.0",
+    short: "Magnesium",
+    speed: "Analytical",
+    pickCount: 5,
+    description: "Evidence-minded analysis for research, data, and technical work.",
+    intro: "I prioritized evidence, technical depth, and verifiability",
+    weights: { speed: 0.2, quality: 1.1, sources: 1.7, simple: 0.1 },
+    categoryBoosts: { research: 1.5, data: 1.35, coding: 1.2 }
+  },
+  raptor: {
+    name: "Raptor Signature 1.0",
+    short: "Raptor",
+    speed: "Premium",
+    pickCount: 5,
+    description: "Decisive strategy with a favorite pick and a practical backup plan.",
+    intro: "My signature pick favors the strongest complete outcome",
+    weights: { speed: 0.35, quality: 1.8, sources: 1, simple: 0.35 }
+  }
+};
+
+if (!raptolioModels[selectedRaptolioModelId]) selectedRaptolioModelId = "spark";
+
+function activeRaptolioModel() {
+  return raptolioModels[selectedRaptolioModelId];
+}
+
+function syncRaptolioModelControls() {
+  document.querySelectorAll("[data-model-select]").forEach((select) => {
+    if (!select.options.length) {
+      select.innerHTML = Object.entries(raptolioModels).map(([id, model]) => `<option value="${id}">${model.name}</option>`).join("");
+    }
+    select.value = selectedRaptolioModelId;
+  });
+  const model = activeRaptolioModel();
+  if (matcherModelDescription) matcherModelDescription.textContent = model.description;
+  if (chatModelDescription) chatModelDescription.textContent = `${model.speed} · ${model.description}`;
+  if (chatModelList) {
+    chatModelList.innerHTML = Object.entries(raptolioModels).map(([id, item]) => `<button type="button" class="${id === selectedRaptolioModelId ? "active" : ""}" data-select-model="${id}"><span>${item.short}</span><small>${item.speed}</small></button>`).join("");
+  }
+}
+
+function selectRaptolioModel(modelId) {
+  if (!raptolioModels[modelId]) return;
+  selectedRaptolioModelId = modelId;
+  localStorage.setItem("raptolio-model", modelId);
+  syncRaptolioModelControls();
+  if (toolSearch.value.trim().length >= 3) applyDirectoryFilters();
+}
+
 function searchStem(token) {
   return token
     .replace(/[^a-z0-9]+/g, "")
@@ -496,6 +583,10 @@ function scoreTools({ task, category, priority, budget }) {
     if (chosenCategory === "research" && priority === "sources" && ["perplexity", "notebooklm"].includes(tool.id)) score += 8;
     if (chosenCategory === "coding" && ["copilot", "claude", "chatgpt"].includes(tool.id)) score += 5;
     if (["image", "video", "audio"].includes(chosenCategory) && tool.group === "media") score += 5;
+    if (normalizedTask.includes("training") && normalizedTask.includes("video") && ["synthesia", "descript"].includes(tool.id)) score += 11;
+    if (/narrat|voiceover|voice over/.test(normalizedTask) && ["elevenlabs", "descript", "synthesia"].includes(tool.id)) score += 9;
+    if (/cited|citations?|sources?/.test(normalizedTask) && ["perplexity", "notebooklm"].includes(tool.id)) score += 9;
+    if (/website|web app|landing page/.test(normalizedTask) && ["cursor", "copilot", "claude"].includes(tool.id)) score += 7;
 
     return { ...tool, rawScore: score, keywordHits, chosenCategory };
   }).sort((a, b) => b.rawScore - a.rawScore);
@@ -505,6 +596,43 @@ function scoreTools({ task, category, priority, budget }) {
     ...tool,
     match: Math.max(64, Math.min(97, Math.round(95 - (high - tool.rawScore) * 0.55 - index * 0.8)))
   }));
+}
+
+function scoreToolsForModel(values, modelId = selectedRaptolioModelId) {
+  const model = raptolioModels[modelId] || raptolioModels.spark;
+  const base = scoreTools(values).map((tool) => {
+    const categoryBoost = model.categoryBoosts?.[tool.chosenCategory] || 1;
+    const modelPriorityScore = Object.entries(model.weights).reduce((total, [priority, weight]) => total + (tool.priorities[priority] || 0) * weight, 0);
+    const specialistBonus = modelId === "ultra" && !["chatgpt", "claude", "gemini"].includes(tool.id) ? 4 : 0;
+    const keywordBonus = modelId === "raptor" ? tool.keywordHits.length * 2.5 : tool.keywordHits.length;
+    return { ...tool, modelScore: tool.rawScore * categoryBoost + modelPriorityScore + specialistBonus + keywordBonus };
+  }).sort((first, second) => second.modelScore - first.modelScore);
+  const high = base[0]?.modelScore || 1;
+  return base.map((tool, index) => ({
+    ...tool,
+    match: Math.max(63, Math.min(98, Math.round(97 - (high - tool.modelScore) * 0.42 - index * 0.65)))
+  }));
+}
+
+function raptolioSummary(task, ranked, modelId = selectedRaptolioModelId) {
+  const model = raptolioModels[modelId] || raptolioModels.spark;
+  const best = ranked[0];
+  const runnerUp = ranked[1];
+  const category = best?.chosenCategory || "general";
+  if (!best) return "I could not find a strong catalog match yet. Add the intended output and one important constraint.";
+  const contrast = runnerUp ? ` ${runnerUp.name} is my backup when ${runnerUp.strengths[0].toLowerCase()}.` : "";
+  return `${model.intro}: ${best.name} is the favorite for this ${category} task because ${best.strengths[0].toLowerCase()}.${contrast}`;
+}
+
+function renderRaptolioAnswer(target, task, ranked, modelId = selectedRaptolioModelId) {
+  if (!target) return;
+  const model = raptolioModels[modelId] || raptolioModels.spark;
+  const picks = ranked.slice(0, model.pickCount);
+  target.hidden = false;
+  target.innerHTML = `
+    <header><div><span class="raptolio-orb" aria-hidden="true">R</span><div><small>${escapeHtml(model.name)} · ${escapeHtml(model.speed)}</small><h3>Raptolio response</h3></div></div><button type="button" data-go-page="chat">Continue in AI Chat →</button></header>
+    <p>${escapeHtml(raptolioSummary(task, ranked, modelId))}</p>
+    <div class="raptolio-favorites"><span>FAVORITE PICKS</span><div>${picks.map((tool, index) => `<button type="button" data-open-tool="${tool.id}" style="--tool-color:${tool.color}"><i>${tool.mark}</i><span><b>${index === 0 ? "★ " : ""}${escapeHtml(tool.name)}</b><small>${tool.match}% fit · ${escapeHtml(tool.type)}</small></span></button>`).join("")}</div></div>`;
 }
 
 function buildPrompt(task, category) {
@@ -552,7 +680,7 @@ function renderResults(ranked, values) {
       </div>
     </div>`;
 
-  alternativeGrid.innerHTML = rest.slice(0, 2).map((tool) => `
+  alternativeGrid.innerHTML = rest.slice(0, 4).map((tool) => `
     <article class="alternative-card" style="--tool-color: ${tool.color}">
       <span class="mini-mark">${tool.mark}</span>
       <div><h4>${tool.name}</h4><p>${tool.tagline}</p></div>
@@ -560,6 +688,7 @@ function renderResults(ranked, values) {
     </article>`).join("");
 
   privacyAlert.hidden = !values.sensitive;
+  renderRaptolioAnswer(aiSearchAnswer, values.task, ranked);
   results.hidden = false;
   localStorage.setItem("ai-match-last-category", best.chosenCategory);
   results.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -750,7 +879,19 @@ function toggleSavedTool(toolId) {
 }
 
 function applyDirectoryFilters() {
-  const visibleToolIds = new Set(searchTools(toolSearch.value, activeDirectoryFilter).map((tool) => tool.id));
+  const query = toolSearch.value.trim();
+  const standardMatches = searchTools(toolSearch.value, activeDirectoryFilter);
+  let matchedTools;
+  if (query.length >= 3) {
+    const ranked = scoreToolsForModel({ task: query, category: "", priority: "quality", budget: "paid", sensitive: false });
+    matchedTools = ranked.filter((tool) => toolMatchesFilter(tool, activeDirectoryFilter)).slice(0, 10);
+    renderRaptolioAnswer(directoryAiAnswer, query, matchedTools);
+  } else {
+    matchedTools = standardMatches;
+    directoryAiAnswer.hidden = true;
+    directoryAiAnswer.innerHTML = "";
+  }
+  const visibleToolIds = new Set(matchedTools.map((tool) => tool.id));
   let visible = 0;
   directory.querySelectorAll(".directory-card").forEach((card) => {
     card.hidden = !visibleToolIds.has(card.dataset.toolId);
@@ -1131,6 +1272,76 @@ function renderBlueprint(blueprint) {
   blueprintOutput._blueprint = blueprint;
 }
 
+const chatHistory = [];
+
+function appendChatMessage(role, text, ranked = [], modelId = selectedRaptolioModelId) {
+  if (!chatMessages) return null;
+  const article = document.createElement("article");
+  article.className = `chat-message ${role}`;
+  const model = raptolioModels[modelId] || raptolioModels.spark;
+  const picks = ranked.slice(0, Math.min(model.pickCount, 5));
+  article.innerHTML = `<span>${role === "assistant" ? "R" : "Y"}</span><div><small>${role === "assistant" ? escapeHtml(model.name) : "You"}</small><p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>${picks.length ? `<div class="chat-tool-picks">${picks.map((tool, index) => `<button type="button" data-open-tool="${tool.id}" style="--tool-color:${tool.color}"><i>${tool.mark}</i><span><b>${index === 0 ? "★ " : ""}${escapeHtml(tool.name)}</b><small>${tool.match}% fit</small></span></button>`).join("")}</div>` : ""}</div>`;
+  chatMessages.append(article);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return article;
+}
+
+function localChatAnswer(message, ranked, modelId = selectedRaptolioModelId) {
+  const normalized = message.toLowerCase();
+  const model = raptolioModels[modelId] || raptolioModels.spark;
+  if (/^(hi|hello|hey|help)\b/.test(normalized)) {
+    return `Hello. I’m ${model.name}. Tell me the result you want, your budget, and whether speed, quality, or sources matter most.`;
+  }
+  const best = ranked[0];
+  const second = ranked[1];
+  const third = ranked[2];
+  if (!best) return "I need a little more detail about the result you want before I can recommend a tool.";
+  if (normalized.includes("compare")) {
+    return `${best.name} is my favorite because ${best.strengths[0].toLowerCase()}. ${second?.name || "The second option"} is stronger when ${second?.strengths[0]?.toLowerCase() || "you need a different working style"}. ${third?.name || "A specialist"} is the alternate when ${third?.strengths[0]?.toLowerCase() || "the task becomes more focused"}.`;
+  }
+  if (normalized.includes("stack") || normalized.includes("workflow")) {
+    return `Use ${best.name} as the primary tool, ${second?.name || "a specialist"} to cross-check or refine the work, and ${third?.name || "a reviewer"} for the final pass. Start with one clear brief and move the same source material through each step.`;
+  }
+  return `${raptolioSummary(message, ranked, modelId)} I’d start with ${best.name}, keep ${second?.name || "the second pick"} as the alternative, and verify important output before you rely on it.`;
+}
+
+async function requestConnectedRaptolio(message, ranked, article, modelId) {
+  try {
+    const response = await fetch("/api/ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message,
+        model: modelId,
+        history: chatHistory.slice(-8),
+        recommendations: ranked.slice(0, 6).map((tool) => ({ name: tool.name, type: tool.type, match: tool.match, strengths: tool.strengths, watch: tool.watch }))
+      })
+    });
+    if (!response.ok) return;
+    const payload = await response.json();
+    if (!payload.answer || !article?.isConnected) return;
+    const paragraph = article.querySelector("p");
+    const label = article.querySelector("small");
+    paragraph.innerHTML = escapeHtml(String(payload.answer)).replace(/\n/g, "<br>");
+    label.textContent = `${raptolioModels[modelId]?.name || "Raptolio"} · Connected`;
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  } catch {
+    // The instant local answer remains visible when no provider is configured.
+  }
+}
+
+function sendChatMessage(message) {
+  const cleanMessage = String(message || "").trim();
+  if (!cleanMessage) return;
+  const modelId = selectedRaptolioModelId;
+  const ranked = scoreToolsForModel({ task: cleanMessage, category: "", priority: "quality", budget: "paid", sensitive: false }, modelId);
+  appendChatMessage("user", cleanMessage);
+  const localAnswer = localChatAnswer(cleanMessage, ranked, modelId);
+  const assistantArticle = appendChatMessage("assistant", localAnswer, ranked, modelId);
+  chatHistory.push({ role: "user", content: cleanMessage }, { role: "assistant", content: localAnswer });
+  requestConnectedRaptolio(cleanMessage, ranked, assistantArticle, modelId);
+}
+
 taskInput.addEventListener("input", () => {
   characterCount.textContent = `${taskInput.value.length} / 320`;
   taskError.textContent = "";
@@ -1165,7 +1376,7 @@ form.addEventListener("submit", (event) => {
     sensitive: data.get("sensitive") === "on"
   };
 
-  renderResults(scoreTools(values), values);
+  renderResults(scoreToolsForModel(values), values);
 });
 
 document.querySelector("#reset-button").addEventListener("click", () => {
@@ -1213,6 +1424,7 @@ document.querySelectorAll(".view-button").forEach((button) => {
   });
 });
 
+syncRaptolioModelControls();
 renderDirectory();
 renderSavedTools();
 renderStacks();
@@ -1222,6 +1434,17 @@ renderCompare();
 applyDirectoryFilters();
 
 toolSearch.addEventListener("input", applyDirectoryFilters);
+
+document.addEventListener("change", (event) => {
+  if (event.target.matches("[data-model-select]")) selectRaptolioModel(event.target.value);
+});
+
+chatForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendChatMessage(chatInput.value);
+  chatInput.value = "";
+  chatInput.focus();
+});
 
 directory.addEventListener("click", (event) => {
   const saveButton = event.target.closest("[data-save]");
@@ -1257,6 +1480,17 @@ comparePicker.addEventListener("click", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const modelButton = event.target.closest("[data-select-model]");
+  if (modelButton) {
+    selectRaptolioModel(modelButton.dataset.selectModel);
+    return;
+  }
+  const chatPrompt = event.target.closest("[data-chat-prompt]");
+  if (chatPrompt) {
+    showPage("chat");
+    sendChatMessage(chatPrompt.dataset.chatPrompt);
+    return;
+  }
   const toolAreaButton = event.target.closest("[data-welcome-target], [data-dashboard-target]");
   if (toolAreaButton) {
     event.preventDefault();
