@@ -11,6 +11,7 @@ const sessionCookie = "ais_session";
 const store = await createAccountStore(process.env.DATABASE_URL || "");
 const accountsAvailable = store.persistent || !process.env.RENDER;
 const attempts = new Map();
+const aiAttempts = new Map();
 const types = {
   ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"
@@ -62,51 +63,107 @@ function rateLimit(request) {
   if (record.count > 20) throw httpError(429, "Too many sign-in attempts. Try again in a few minutes.");
 }
 
+function rateLimitAI(request) {
+  const key = String(request.headers["x-forwarded-for"] || request.socket.remoteAddress || "unknown").split(",")[0];
+  const now = Date.now();
+  const record = aiAttempts.get(key) || { count: 0, resetAt: now + 60_000 };
+  if (record.resetAt <= now) Object.assign(record, { count: 0, resetAt: now + 60_000 });
+  record.count += 1;
+  aiAttempts.set(key, record);
+  if (record.count > 24) throw httpError(429, "Too many AI requests. Wait a moment and try again.");
+}
+
+function raptolioProfile(modelId) {
+  const profiles = {
+    spark: { name: "Raptolio Spark 1.0", style: "Be fast, direct, and practical. Prefer one clear recommendation and two brief alternatives.", tokens: 360 },
+    max: { name: "Raptolio Max 1.0", style: "Balance recommendation quality, ease of use, and tradeoffs. Give a useful shortlist and a concrete next step.", tokens: 600 },
+    ultra: { name: "Raptolio Ultra 1.0", style: "Analyze the task deeply. Compare several viable approaches, dependencies, and tradeoffs before making a recommendation.", tokens: 900 },
+    magnesium: { name: "Magnesium 1.0", style: "Be evidence-minded and analytical. Separate facts, assumptions, and verification steps, especially for research, data, and technical work.", tokens: 720 },
+    raptor: { name: "Raptor Signature 1.0", style: "Be decisive and strategic. Name a favorite, explain why it wins, give a strong backup, and provide an actionable workflow.", tokens: 720 }
+  };
+  return profiles[modelId] || profiles.spark;
+}
+
+function providerModel(modelId) {
+  const variable = {
+    spark: "RAPTOLIO_SPARK_MODEL",
+    max: "RAPTOLIO_MAX_MODEL",
+    ultra: "RAPTOLIO_ULTRA_MODEL",
+    magnesium: "MAGNESIUM_MODEL",
+    raptor: "RAPTOR_SIGNATURE_MODEL"
+  }[modelId];
+  return process.env[variable] || process.env.AI_MODEL || "gpt-4.1-mini";
+}
+
+function responseText(payload) {
+  if (typeof payload?.output_text === "string") return payload.output_text;
+  const responseParts = Array.isArray(payload?.output) ? payload.output.flatMap((item) => Array.isArray(item?.content) ? item.content : []) : [];
+  const text = responseParts.filter((item) => item?.type === "output_text" && typeof item.text === "string").map((item) => item.text).join("\n");
+  return text || payload?.choices?.[0]?.message?.content || "";
+}
+
 async function handleApi(request, response, pathname) {
   try {
     if (request.method === "GET" && pathname === "/api/health") {
-      sendJson(response, 200, { ok: true, database: store.persistent ? "postgres" : "memory", accounts: accountsAvailable ? "ready" : "configuration-required", ai: (process.env.AI_API_KEY || process.env.OPENAI_API_KEY) ? "connected" : "instant-local" }); return true;
+      sendJson(response, 200, { ok: true, database: store.persistent ? "postgres" : "memory", accounts: accountsAvailable ? "ready" : "configuration-required", ai: (process.env.AI_API_KEY || process.env.OPENAI_API_KEY) ? "connected" : "configuration-required" }); return true;
+    }
+    if (request.method === "GET" && pathname === "/api/ai/status") {
+      const connected = Boolean(process.env.AI_API_KEY || process.env.OPENAI_API_KEY);
+      sendJson(response, 200, { connected, provider: connected ? "OpenAI-compatible" : null, model: connected ? providerModel("spark") : null }); return true;
     }
     if (request.method === "POST" && pathname === "/api/ai") {
+      rateLimitAI(request);
       const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY || "";
-      if (!apiKey) throw httpError(503, "Connected AI is not configured. The instant local Raptolio engine is still available.");
+      if (!apiKey) throw httpError(503, "Real AI is not connected yet. Add OPENAI_API_KEY to the server environment.");
       const input = await readJson(request);
       const message = String(input.message || "").trim().slice(0, 4_000);
       if (!message) throw httpError(400, "A message is required.");
-      const modelNames = {
-        spark: "Raptolio Spark 1.0", max: "Raptolio Max 1.0", ultra: "Raptolio Ultra 1.0",
-        magnesium: "Magnesium 1.0", raptor: "Raptor Signature 1.0"
-      };
-      const selectedModel = modelNames[input.model] || modelNames.spark;
+      const modelId = ["spark", "max", "ultra", "magnesium", "raptor"].includes(input.model) ? input.model : "spark";
+      const profile = raptolioProfile(modelId);
       const recommendationContext = Array.isArray(input.recommendations) ? input.recommendations.slice(0, 6) : [];
       const history = Array.isArray(input.history) ? input.history.slice(-8).map((item) => ({ role: item.role === "assistant" ? "assistant" : "user", content: String(item.content || "").slice(0, 2_000) })) : [];
+      const mode = input.mode === "search" ? "search" : "chat";
+      const catalogPrompt = recommendationContext.length
+        ? `\n\nAI Scouter's ranked catalog candidates:\n${JSON.stringify(recommendationContext)}`
+        : "";
+      const instructions = `You are ${profile.name}, a real AI assistant inside AI Scouter. ${profile.style}
+Answer the user's actual question with fresh, specific reasoning; do not reuse a canned template. You may answer general questions. When recommending AI products, use only the supplied AI Scouter catalog candidates for product-specific claims, clearly name your favorite picks, explain the tradeoffs, and never invent pricing or unavailable features. Keep the response readable and useful.${mode === "search" ? " The response will appear above ranked cards, so lead with a concise recommendation summary." : " Continue the conversation naturally and use prior messages when relevant."}`;
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 12_000);
+      const timeout = setTimeout(() => controller.abort(), 30_000);
       let providerResponse;
       try {
-        providerResponse = await fetch(process.env.AI_API_URL || "https://api.openai.com/v1/chat/completions", {
+        const providerUrl = process.env.AI_API_URL || "https://api.openai.com/v1/responses";
+        const usesResponsesAPI = /\/responses(?:\?|$)/.test(providerUrl);
+        const providerBody = usesResponsesAPI ? {
+          model: providerModel(modelId),
+          instructions,
+          input: [...history, { role: "user", content: `${message}${catalogPrompt}` }],
+          max_output_tokens: profile.tokens,
+          store: false
+        } : {
+          model: providerModel(modelId),
+          temperature: modelId === "raptor" ? 0.35 : 0.55,
+          max_tokens: profile.tokens,
+          messages: [{ role: "system", content: instructions }, ...history, { role: "user", content: `${message}${catalogPrompt}` }]
+        };
+        providerResponse = await fetch(providerUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
           signal: controller.signal,
-          body: JSON.stringify({
-            model: process.env.AI_MODEL || "gpt-4.1-mini",
-            temperature: input.model === "raptor" ? 0.35 : 0.55,
-            max_tokens: input.model === "spark" ? 260 : input.model === "ultra" ? 700 : 480,
-            messages: [
-              { role: "system", content: `You are ${selectedModel}, the concise AI specialist inside Raptolio. Help users choose AI tools and design practical workflows. Use only the supplied catalog recommendations for product claims. State a favorite, explain tradeoffs, never invent pricing or features, and keep the answer easy to scan.` },
-              ...history,
-              { role: "user", content: `Question: ${message}\n\nCatalog recommendations:\n${JSON.stringify(recommendationContext)}` }
-            ]
-          })
+          body: JSON.stringify(providerBody)
         });
       } finally {
         clearTimeout(timeout);
       }
-      if (!providerResponse.ok) throw httpError(502, "The connected AI provider could not complete the request.");
+      if (!providerResponse.ok) {
+        const providerError = await providerResponse.text().catch(() => "");
+        console.error(`AI provider error ${providerResponse.status}:`, providerError.slice(0, 1_000));
+        throw httpError(502, "The connected AI provider could not complete the request. Check the server model and API key settings.");
+      }
       const providerPayload = await providerResponse.json();
-      const answer = providerPayload.choices?.[0]?.message?.content || providerPayload.output_text || "";
+      const answer = responseText(providerPayload);
       if (!answer) throw httpError(502, "The connected AI provider returned an empty answer.");
-      sendJson(response, 200, { answer: String(answer).slice(0, 8_000), model: selectedModel }); return true;
+      sendJson(response, 200, { answer: String(answer).slice(0, 8_000), model: profile.name, providerModel: providerModel(modelId) }); return true;
     }
     if (!accountsAvailable && request.method === "GET" && pathname === "/api/auth/me") {
       sendJson(response, 200, { signedIn: false, username: null, profileData: null, unavailable: true }); return true;

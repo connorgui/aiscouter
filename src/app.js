@@ -355,6 +355,7 @@ const aiSearchAnswer = document.querySelector("#ai-search-answer");
 const directoryAiAnswer = document.querySelector("#directory-ai-answer");
 const matcherModelDescription = document.querySelector("#matcher-model-description");
 const chatModelDescription = document.querySelector("#chat-model-description");
+const aiConnectionStatus = document.querySelector("#ai-connection-status");
 const chatModelList = document.querySelector("#chat-model-list");
 const chatMessages = document.querySelector("#chat-messages");
 const chatForm = document.querySelector("#chat-form");
@@ -363,6 +364,7 @@ const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 const welcomeSeenKey = "ai-scouter-welcome-seen";
 if (homeWelcomeHost && standardHome) homeWelcomeHost.append(standardHome);
 let activeDirectoryFilter = "all";
+let directoryAIRequestTimer = 0;
 let activeFolioFilter = "all";
 let activeSplitFilter = "all";
 let selectedFolioToolId = "chatgpt";
@@ -614,25 +616,30 @@ function scoreToolsForModel(values, modelId = selectedRaptolioModelId) {
   }));
 }
 
-function raptolioSummary(task, ranked, modelId = selectedRaptolioModelId) {
-  const model = raptolioModels[modelId] || raptolioModels.spark;
-  const best = ranked[0];
-  const runnerUp = ranked[1];
-  const category = best?.chosenCategory || "general";
-  if (!best) return "I could not find a strong catalog match yet. Add the intended output and one important constraint.";
-  const contrast = runnerUp ? ` ${runnerUp.name} is my backup when ${runnerUp.strengths[0].toLowerCase()}.` : "";
-  return `${model.intro}: ${best.name} is the favorite for this ${category} task because ${best.strengths[0].toLowerCase()}.${contrast}`;
-}
-
 function renderRaptolioAnswer(target, task, ranked, modelId = selectedRaptolioModelId) {
   if (!target) return;
   const model = raptolioModels[modelId] || raptolioModels.spark;
   const picks = ranked.slice(0, model.pickCount);
+  const requestId = `${Date.now()}-${Math.random()}`;
+  target.dataset.aiRequest = requestId;
   target.hidden = false;
   target.innerHTML = `
-    <header><div><span class="raptolio-orb" aria-hidden="true">R</span><div><small>${escapeHtml(model.name)} · ${escapeHtml(model.speed)}</small><h3>Raptolio response</h3></div></div><button type="button" data-go-page="chat">Continue in AI Chat →</button></header>
-    <p>${escapeHtml(raptolioSummary(task, ranked, modelId))}</p>
-    <div class="raptolio-favorites"><span>FAVORITE PICKS</span><div>${picks.map((tool, index) => `<button type="button" data-open-tool="${tool.id}" style="--tool-color:${tool.color}"><i>${tool.mark}</i><span><b>${index === 0 ? "★ " : ""}${escapeHtml(tool.name)}</b><small>${tool.match}% fit · ${escapeHtml(tool.type)}</small></span></button>`).join("")}</div></div>`;
+    <header><div><span class="raptolio-orb" aria-hidden="true">R</span><div><small>${escapeHtml(model.name)} · REAL AI</small><h3>Generating a fresh answer…</h3></div></div><button type="button" data-go-page="chat">Continue in AI Chat →</button></header>
+    <p>Analyzing your task and the ranked catalog picks…</p>
+    <div class="raptolio-favorites"><span>FAVORITE PICKS · INSTANT CATALOG RANKING</span><div>${picks.map((tool, index) => `<button type="button" data-open-tool="${tool.id}" style="--tool-color:${tool.color}"><i>${tool.mark}</i><span><b>${index === 0 ? "★ " : ""}${escapeHtml(tool.name)}</b><small>${tool.match}% fit · ${escapeHtml(tool.type)}</small></span></button>`).join("")}</div></div>`;
+  requestConnectedRaptolio(task, ranked, { modelId, mode: "search" })
+    .then((payload) => {
+      if (target.dataset.aiRequest !== requestId) return;
+      target.querySelector("h3").textContent = "Raptolio response";
+      target.querySelector("header small").textContent = `${payload.model || model.name} · CONNECTED AI`;
+      target.querySelector(":scope > p").innerHTML = formatAIText(payload.answer);
+    })
+    .catch((error) => {
+      if (target.dataset.aiRequest !== requestId) return;
+      target.querySelector("h3").textContent = "AI connection needed";
+      target.querySelector("header small").textContent = `${model.name} · NOT CONNECTED`;
+      target.querySelector(":scope > p").textContent = error.message;
+    });
 }
 
 function buildPrompt(task, category) {
@@ -885,8 +892,12 @@ function applyDirectoryFilters() {
   if (query.length >= 3) {
     const ranked = scoreToolsForModel({ task: query, category: "", priority: "quality", budget: "paid", sensitive: false });
     matchedTools = ranked.filter((tool) => toolMatchesFilter(tool, activeDirectoryFilter)).slice(0, 10);
-    renderRaptolioAnswer(directoryAiAnswer, query, matchedTools);
+    window.clearTimeout(directoryAIRequestTimer);
+    directoryAiAnswer.hidden = true;
+    directoryAIAnswer.innerHTML = "";
+    directoryAIRequestTimer = window.setTimeout(() => renderRaptolioAnswer(directoryAiAnswer, query, matchedTools), 450);
   } else {
+    window.clearTimeout(directoryAIRequestTimer);
     matchedTools = standardMatches;
     directoryAiAnswer.hidden = true;
     directoryAiAnswer.innerHTML = "";
@@ -1286,60 +1297,81 @@ function appendChatMessage(role, text, ranked = [], modelId = selectedRaptolioMo
   return article;
 }
 
-function localChatAnswer(message, ranked, modelId = selectedRaptolioModelId) {
-  const normalized = message.toLowerCase();
-  const model = raptolioModels[modelId] || raptolioModels.spark;
-  if (/^(hi|hello|hey|help)\b/.test(normalized)) {
-    return `Hello. I’m ${model.name}. Tell me the result you want, your budget, and whether speed, quality, or sources matter most.`;
-  }
-  const best = ranked[0];
-  const second = ranked[1];
-  const third = ranked[2];
-  if (!best) return "I need a little more detail about the result you want before I can recommend a tool.";
-  if (normalized.includes("compare")) {
-    return `${best.name} is my favorite because ${best.strengths[0].toLowerCase()}. ${second?.name || "The second option"} is stronger when ${second?.strengths[0]?.toLowerCase() || "you need a different working style"}. ${third?.name || "A specialist"} is the alternate when ${third?.strengths[0]?.toLowerCase() || "the task becomes more focused"}.`;
-  }
-  if (normalized.includes("stack") || normalized.includes("workflow")) {
-    return `Use ${best.name} as the primary tool, ${second?.name || "a specialist"} to cross-check or refine the work, and ${third?.name || "a reviewer"} for the final pass. Start with one clear brief and move the same source material through each step.`;
-  }
-  return `${raptolioSummary(message, ranked, modelId)} I’d start with ${best.name}, keep ${second?.name || "the second pick"} as the alternative, and verify important output before you rely on it.`;
+function formatAIText(value) {
+  return escapeHtml(String(value || "")).replace(/\n/g, "<br>");
 }
 
-async function requestConnectedRaptolio(message, ranked, article, modelId) {
+function recommendationPayload(ranked) {
+  return ranked.slice(0, 6).map((tool) => ({
+    name: tool.name,
+    type: tool.type,
+    match: tool.match,
+    description: tool.description,
+    strengths: tool.strengths,
+    watch: tool.watch,
+    officialUrl: tool.url
+  }));
+}
+
+async function requestConnectedRaptolio(message, ranked, options = {}) {
+  const modelId = options.modelId || selectedRaptolioModelId;
+  const response = await fetch("/api/ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message,
+      model: modelId,
+      mode: options.mode || "chat",
+      history: options.history || [],
+      recommendations: recommendationPayload(ranked)
+    })
+  });
+  let payload = {};
+  try { payload = await response.json(); } catch { /* The status below supplies a safe error. */ }
+  if (!response.ok) throw new Error(payload.error || "The real AI service is unavailable right now. Please try again.");
+  if (!payload.answer) throw new Error("The real AI service returned an empty answer. Please try again.");
+  return payload;
+}
+
+async function refreshAIConnectionStatus() {
+  if (!aiConnectionStatus) return;
   try {
-    const response = await fetch("/api/ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message,
-        model: modelId,
-        history: chatHistory.slice(-8),
-        recommendations: ranked.slice(0, 6).map((tool) => ({ name: tool.name, type: tool.type, match: tool.match, strengths: tool.strengths, watch: tool.watch }))
-      })
-    });
-    if (!response.ok) return;
+    const response = await fetch("/api/ai/status", { headers: { Accept: "application/json" } });
     const payload = await response.json();
-    if (!payload.answer || !article?.isConnected) return;
-    const paragraph = article.querySelector("p");
-    const label = article.querySelector("small");
-    paragraph.innerHTML = escapeHtml(String(payload.answer)).replace(/\n/g, "<br>");
-    label.textContent = `${raptolioModels[modelId]?.name || "Raptolio"} · Connected`;
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+    aiConnectionStatus.className = `ai-connection-status ${payload.connected ? "connected" : "disconnected"}`;
+    aiConnectionStatus.innerHTML = `<i></i>${payload.connected ? `Real AI connected · ${escapeHtml(payload.model || "ready")}` : "API key needed for real answers"}`;
   } catch {
-    // The instant local answer remains visible when no provider is configured.
+    aiConnectionStatus.className = "ai-connection-status disconnected";
+    aiConnectionStatus.innerHTML = "<i></i>AI server unavailable";
   }
 }
 
-function sendChatMessage(message) {
+async function sendChatMessage(message) {
   const cleanMessage = String(message || "").trim();
   if (!cleanMessage) return;
   const modelId = selectedRaptolioModelId;
   const ranked = scoreToolsForModel({ task: cleanMessage, category: "", priority: "quality", budget: "paid", sensitive: false }, modelId);
   appendChatMessage("user", cleanMessage);
-  const localAnswer = localChatAnswer(cleanMessage, ranked, modelId);
-  const assistantArticle = appendChatMessage("assistant", localAnswer, ranked, modelId);
-  chatHistory.push({ role: "user", content: cleanMessage }, { role: "assistant", content: localAnswer });
-  requestConnectedRaptolio(cleanMessage, ranked, assistantArticle, modelId);
+  const assistantArticle = appendChatMessage("assistant", "Thinking with the connected AI", ranked, modelId);
+  assistantArticle.classList.add("is-loading");
+  if (chatForm) chatForm.querySelector("button[type='submit']").disabled = true;
+  const history = chatHistory.slice(-8);
+  chatHistory.push({ role: "user", content: cleanMessage });
+  try {
+    const payload = await requestConnectedRaptolio(cleanMessage, ranked, { modelId, mode: "chat", history });
+    assistantArticle.querySelector("p").innerHTML = formatAIText(payload.answer);
+    assistantArticle.querySelector("small").textContent = `${payload.model || raptolioModels[modelId].name} · Connected AI`;
+    chatHistory.push({ role: "assistant", content: payload.answer });
+  } catch (error) {
+    assistantArticle.classList.add("is-error");
+    assistantArticle.querySelector("p").textContent = error.message;
+    assistantArticle.querySelector("small").textContent = `${raptolioModels[modelId].name} · Connection required`;
+    refreshAIConnectionStatus();
+  } finally {
+    assistantArticle.classList.remove("is-loading");
+    if (chatForm) chatForm.querySelector("button[type='submit']").disabled = false;
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
 }
 
 taskInput.addEventListener("input", () => {
@@ -1888,4 +1920,5 @@ window.addEventListener("ai-scouter-account-data", (event) => {
 });
 applyAppearance({ save: false });
 showPage(location.hash.slice(1) || "home", false);
+refreshAIConnectionStatus();
 if (document.documentElement.dataset.visitor === "new") localStorage.setItem(welcomeSeenKey, "1");
