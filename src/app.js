@@ -1318,7 +1318,7 @@ function recommendationPayload(ranked) {
   }));
 }
 
-const localAIModelId = "SmolLM2-360M-Instruct-q4f32_1-MLC";
+const localAIModelId = "Llama-3.2-1B-Instruct-q4f32_1-MLC";
 const localAILibraryUrl = "https://esm.run/@mlc-ai/web-llm@0.2.89";
 let localAIEngine = null;
 let localAIEnginePromise = null;
@@ -1344,7 +1344,12 @@ function localAIProfile(modelId) {
 function localAIInstructions(modelId, mode) {
   const model = raptolioModels[modelId] || raptolioModels.spark;
   const profile = localAIProfile(modelId);
-  return `You are ${model.name}, a private AI assistant running directly inside the user's browser. ${profile.style} Answer the actual question with fresh, specific reasoning instead of a fixed template. You may answer general questions. When recommending AI products, use only the supplied AI Scouter catalog candidates for product claims. Never invent pricing or features. Keep the answer clear and easy to scan.${mode === "search" ? " Lead with a concise recommendation because this answer appears above ranked cards." : " Continue the conversation naturally."}`;
+  return `You are ${model.name}, a private AI assistant running directly inside the user's browser. ${profile.style} Answer the user's latest question directly. Do not repeat or rephrase the request, do not ask the user to provide information they already supplied, and do not use a fixed template. You may answer general questions normally. When catalog candidates are supplied, use only those candidates for AI product claims, clearly name your favorite, and explain the tradeoffs. Never invent pricing or features. Keep the answer clear and easy to scan.${mode === "search" ? " Lead with a concise recommendation because this answer appears above ranked cards." : " Continue the conversation naturally."}`;
+}
+
+function shouldUseCatalog(message, mode = "chat") {
+  if (mode === "search") return true;
+  return /\b(ai|artificial intelligence|tool|model|assistant|software|stack|workflow|automate|automation|compare|comparison|recommend|recommendation|best ai|chatgpt|claude|gemini|perplexity|midjourney|runway|copilot|cursor)\b/i.test(message);
 }
 
 async function ensureLocalAI(onProgress = () => {}) {
@@ -1379,12 +1384,13 @@ async function ensureLocalAI(onProgress = () => {}) {
 async function requestLocalRaptolio(message, ranked, options = {}) {
   const modelId = options.modelId || selectedRaptolioModelId;
   const profile = localAIProfile(modelId);
-  const candidates = recommendationPayload(ranked);
+  const useCatalog = shouldUseCatalog(message, options.mode || "chat");
+  const candidates = useCatalog ? recommendationPayload(ranked) : [];
   const history = (options.history || []).slice(-6).map((item) => ({
     role: item.role === "assistant" ? "assistant" : "user",
     content: String(item.content || "").slice(0, 1200)
   }));
-  const prompt = `${message}\n\nAI Scouter catalog candidates:\n${JSON.stringify(candidates)}`;
+  const prompt = candidates.length ? `${message}\n\nAI Scouter catalog candidates:\n${JSON.stringify(candidates)}` : message;
   const generation = localAIGenerationQueue.then(async () => {
     const engine = await ensureLocalAI(options.onProgress);
     options.onProgress?.("Generating a unique answer on this device…");
@@ -1420,7 +1426,9 @@ async function sendChatMessage(message) {
   const cleanMessage = String(message || "").trim();
   if (!cleanMessage) return;
   const modelId = selectedRaptolioModelId;
-  const ranked = scoreToolsForModel({ task: cleanMessage, category: "", priority: "quality", budget: "paid", sensitive: false }, modelId);
+  const ranked = shouldUseCatalog(cleanMessage)
+    ? scoreToolsForModel({ task: cleanMessage, category: "", priority: "quality", budget: "paid", sensitive: false }, modelId)
+    : [];
   appendChatMessage("user", cleanMessage);
   const assistantArticle = appendChatMessage("assistant", "Preparing private on-device AI", ranked, modelId);
   assistantArticle.classList.add("is-loading");

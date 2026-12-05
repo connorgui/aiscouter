@@ -32,7 +32,7 @@ The included `render.yaml` describes both the Node Web Service and a PostgreSQL 
 4. Confirm `https://your-service.onrender.com/api/health` returns `{"ok":true,"database":"postgres","accounts":"ready"}` before inviting users to register.
 5. For a custom domain, open **Settings → Custom Domains**, add the domain, copy Render's DNS records into your registrar, and verify it in Render.
 
-The site is served by a small Node web server, but Raptolio inference does not run on Render and does not need a provider account. On the first AI request, the browser downloads `SmolLM2-360M-Instruct-q4f32_1-MLC` through WebLLM (roughly 580 MB of estimated GPU memory). The browser caches the model for later visits and generates responses locally. A WebGPU-capable browser is required; the interface reports this clearly when the device cannot run the model.
+The site is served by a small Node web server, but Raptolio inference does not run on Render and does not need a provider account. On the first AI request, the browser downloads `Llama-3.2-1B-Instruct-q4f32_1-MLC` through WebLLM (roughly 1.1 GB of estimated GPU memory). The browser caches the model for later visits and generates responses locally. A WebGPU-capable browser is required; the interface reports this clearly when the device cannot run the model.
 
 The WebLLM library is pinned to version `0.2.89` and loaded from its documented CDN distribution. Prompts, chat history, and catalog context are passed only to the in-browser model, not to the AI Scouter server or an external inference API.
 
