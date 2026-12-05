@@ -632,6 +632,9 @@ function renderRaptolioAnswer(target, task, ranked, modelId = selectedRaptolioMo
   requestLocalRaptolio(task, ranked, {
     modelId,
     mode: "search",
+    onToken: (answer) => {
+      if (target.dataset.aiRequest === requestId) target.querySelector(":scope > p").innerHTML = formatAIText(answer);
+    },
     onProgress: (message) => {
       if (target.dataset.aiRequest === requestId) target.querySelector(":scope > p").textContent = message;
     }
@@ -1014,6 +1017,7 @@ function showPage(pageName, updateHash = true) {
   if (updateHash) history.replaceState(null, "", `#${validPage}`);
   closeNavigation();
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (validPage === "chat") window.setTimeout(prepareLocalAIInBackground, 0);
 }
 
 function resolvedAppearance() {
@@ -1321,8 +1325,13 @@ function recommendationPayload(ranked) {
   }));
 }
 
-const localAIModelId = "Llama-3.2-1B-Instruct-q4f32_1-MLC";
+const localAIModelIds = {
+  fast: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+  compatible: "Llama-3.2-1B-Instruct-q4f32_1-MLC"
+};
 const localAILibraryUrl = "https://esm.run/@mlc-ai/web-llm@0.2.89";
+let activeLocalAIModelId = localAIModelIds.compatible;
+let localAIModelResolutionPromise = null;
 let localAIEngine = null;
 let localAIEnginePromise = null;
 let localAIGenerationQueue = Promise.resolve();
@@ -1335,11 +1344,11 @@ function setAIConnectionStatus(message, state = "checking") {
 
 function localAIProfile(modelId, think = false) {
   const profiles = {
-    spark: { style: "Be warm, helpful, and conversational. Match the answer length to the question: simple questions can be brief, while complex questions deserve a thorough explanation.", maxTokens: 320, temperature: 0.74 },
-    max: { style: "Be friendly and practical. Balance quality, simplicity, and tradeoffs, then offer a useful next step when it would help.", maxTokens: 460, temperature: 0.76 },
-    ultra: { style: "Be thoughtful, friendly, and thorough. Explore viable approaches, dependencies, and tradeoffs before giving a clear conclusion.", maxTokens: 620, temperature: 0.7 },
-    magnesium: { style: "Be approachable and analytical. Separate facts, assumptions, and verification steps, especially for research, data, and technical work.", maxTokens: 520, temperature: 0.64 },
-    raptor: { style: "Be confident, personable, and strategic. Name a favorite when appropriate, explain why it wins, give a strong backup, and provide an actionable workflow.", maxTokens: 500, temperature: 0.69 }
+    spark: { style: "Use a clear, natural, restrained tone. Match the answer length to the question: simple questions can be brief, while complex questions deserve a thorough explanation.", maxTokens: 320, temperature: 0.68 },
+    max: { style: "Use a professional, practical tone. Balance quality, simplicity, and tradeoffs, then include a useful next step only when it adds value.", maxTokens: 460, temperature: 0.7 },
+    ultra: { style: "Be measured and thorough. Explore viable approaches, dependencies, and tradeoffs before giving a clear conclusion.", maxTokens: 620, temperature: 0.64 },
+    magnesium: { style: "Be precise and analytical. Separate facts, assumptions, and verification steps, especially for research, data, and technical work.", maxTokens: 520, temperature: 0.58 },
+    raptor: { style: "Be confident and strategic without sounding promotional. Name a favorite when appropriate, explain why it wins, give a strong backup, and provide an actionable workflow.", maxTokens: 500, temperature: 0.62 }
   };
   const profile = profiles[modelId] || profiles.spark;
   return think ? {
@@ -1353,7 +1362,7 @@ function localAIProfile(modelId, think = false) {
 function localAIInstructions(modelId, mode, think = false) {
   const model = raptolioModels[modelId] || raptolioModels.spark;
   const profile = localAIProfile(modelId, think);
-  return `You are ${model.name}, a friendly private AI assistant running directly inside the user's browser. ${profile.style} Sound natural and welcoming rather than formal or robotic. Answer the user's latest question directly. Do not repeat or rephrase the request, do not ask for information already supplied, and do not use a fixed template. Never force every response to be concise; use as much detail as the question genuinely needs. You may answer general questions normally. When catalog candidates are supplied, use their names exactly as written and use only those candidates for AI product claims. Name a favorite when the user wants a recommendation and explain the tradeoffs. Never invent pricing or features. Format longer answers into readable paragraphs or short lists.${mode === "search" ? " Begin with the most useful recommendation because this answer appears above ranked cards." : " Continue the conversation naturally and respond with empathy when the situation calls for it."}`;
+  return `You are ${model.name}, a calm and professional private AI assistant running directly inside the user's browser. ${profile.style} Be approachable but restrained. Never use roleplay, stage directions, fake typing, self-talk, filler, exaggerated enthusiasm, or patronizing commentary. For a simple factual question, give the direct answer without narrating the process. Do not automatically end with a follow-up question or an offer to do more. Answer the user's latest question directly. Do not repeat or rephrase the request, do not ask for information already supplied, and do not use a fixed template. Never force every response to be concise; use as much detail as the question genuinely needs. You may answer general questions normally. When catalog candidates are supplied, use their names exactly as written and use only those candidates for AI product claims. Name a favorite when the user wants a recommendation and explain the tradeoffs. Never invent pricing or features. Format longer answers into readable paragraphs or short lists.${mode === "search" ? " Begin with the most useful recommendation because this answer appears above ranked cards." : " Continue the conversation naturally."}`;
 }
 
 function shouldUseCatalog(message, mode = "chat") {
@@ -1367,8 +1376,8 @@ async function ensureLocalAI(onProgress = () => {}) {
   if (!localAIEnginePromise) {
     onProgress("Preparing the private AI engine…");
     setAIConnectionStatus("Preparing private AI…", "checking");
-    localAIEnginePromise = import(localAILibraryUrl)
-      .then(({ CreateMLCEngine }) => CreateMLCEngine(localAIModelId, {
+    localAIEnginePromise = Promise.all([import(localAILibraryUrl), resolveLocalAIModelId()])
+      .then(([{ CreateMLCEngine }, modelId]) => CreateMLCEngine(modelId, {
         initProgressCallback: (progress) => {
           const percent = Number.isFinite(progress?.progress) ? Math.round(progress.progress * 100) : null;
           const message = percent === null ? "Loading private AI…" : `Downloading private AI · ${percent}%`;
@@ -1388,6 +1397,22 @@ async function ensureLocalAI(onProgress = () => {}) {
       });
   }
   return localAIEnginePromise;
+}
+
+async function resolveLocalAIModelId() {
+  if (!localAIModelResolutionPromise) {
+    localAIModelResolutionPromise = navigator.gpu.requestAdapter().then((adapter) => {
+      if (!adapter) throw new Error("No compatible graphics adapter was found.");
+      activeLocalAIModelId = adapter.features?.has("shader-f16") ? localAIModelIds.fast : localAIModelIds.compatible;
+      return activeLocalAIModelId;
+    });
+  }
+  return localAIModelResolutionPromise;
+}
+
+function prepareLocalAIInBackground() {
+  if (!("gpu" in navigator) || localAIEngine || localAIEnginePromise) return;
+  ensureLocalAI().catch(() => {});
 }
 
 async function requestLocalRaptolio(message, ranked, options = {}) {
@@ -1411,12 +1436,20 @@ async function requestLocalRaptolio(message, ranked, options = {}) {
         { role: "user", content: prompt }
       ],
       temperature: profile.temperature,
-      max_tokens: profile.maxTokens
+      max_tokens: profile.maxTokens,
+      stream: true
     });
-    const answer = completion?.choices?.[0]?.message?.content?.trim();
+    let answer = "";
+    for await (const chunk of completion) {
+      const token = chunk?.choices?.[0]?.delta?.content || "";
+      if (!token) continue;
+      answer += token;
+      options.onToken?.(answer);
+    }
+    answer = answer.trim();
     if (!answer) throw new Error("The private model returned an empty answer. Please try again.");
     setAIConnectionStatus("Private AI active on this device", "connected");
-    return { answer, model: raptolioModels[modelId]?.name || "Raptolio", providerModel: localAIModelId };
+    return { answer, model: raptolioModels[modelId]?.name || "Raptolio", providerModel: activeLocalAIModelId };
   });
   localAIGenerationQueue = generation.catch(() => {});
   return generation;
@@ -1452,6 +1485,12 @@ async function sendChatMessage(message) {
       history,
       onProgress: (message) => {
         if (assistantArticle.isConnected) assistantArticle.querySelector("p").textContent = message;
+      },
+      onToken: (answer) => {
+        if (!assistantArticle.isConnected) return;
+        assistantArticle.classList.remove("is-loading");
+        assistantArticle.querySelector("p").innerHTML = formatAIText(answer);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
       }
     });
     assistantArticle.querySelector("p").innerHTML = formatAIText(payload.answer);
