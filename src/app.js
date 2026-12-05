@@ -624,20 +624,26 @@ function renderRaptolioAnswer(target, task, ranked, modelId = selectedRaptolioMo
   target.dataset.aiRequest = requestId;
   target.hidden = false;
   target.innerHTML = `
-    <header><div><span class="raptolio-orb" aria-hidden="true">R</span><div><small>${escapeHtml(model.name)} · REAL AI</small><h3>Generating a fresh answer…</h3></div></div><button type="button" data-go-page="chat">Continue in AI Chat →</button></header>
+    <header><div><span class="raptolio-orb" aria-hidden="true">R</span><div><small>${escapeHtml(model.name)} · PRIVATE AI</small><h3>Generating a fresh answer…</h3></div></div><button type="button" data-go-page="chat">Continue in AI Chat →</button></header>
     <p>Analyzing your task and the ranked catalog picks…</p>
     <div class="raptolio-favorites"><span>FAVORITE PICKS · INSTANT CATALOG RANKING</span><div>${picks.map((tool, index) => `<button type="button" data-open-tool="${tool.id}" style="--tool-color:${tool.color}"><i>${tool.mark}</i><span><b>${index === 0 ? "★ " : ""}${escapeHtml(tool.name)}</b><small>${tool.match}% fit · ${escapeHtml(tool.type)}</small></span></button>`).join("")}</div></div>`;
-  requestConnectedRaptolio(task, ranked, { modelId, mode: "search" })
+  requestLocalRaptolio(task, ranked, {
+    modelId,
+    mode: "search",
+    onProgress: (message) => {
+      if (target.dataset.aiRequest === requestId) target.querySelector(":scope > p").textContent = message;
+    }
+  })
     .then((payload) => {
       if (target.dataset.aiRequest !== requestId) return;
       target.querySelector("h3").textContent = "Raptolio response";
-      target.querySelector("header small").textContent = `${payload.model || model.name} · CONNECTED AI`;
+      target.querySelector("header small").textContent = `${payload.model || model.name} · PRIVATE ON-DEVICE AI`;
       target.querySelector(":scope > p").innerHTML = formatAIText(payload.answer);
     })
     .catch((error) => {
       if (target.dataset.aiRequest !== requestId) return;
-      target.querySelector("h3").textContent = "AI connection needed";
-      target.querySelector("header small").textContent = `${model.name} · NOT CONNECTED`;
+      target.querySelector("h3").textContent = "This browser cannot start private AI";
+      target.querySelector("header small").textContent = `${model.name} · LOCAL AI UNAVAILABLE`;
       target.querySelector(":scope > p").textContent = error.message;
     });
 }
@@ -1302,48 +1308,112 @@ function formatAIText(value) {
 }
 
 function recommendationPayload(ranked) {
-  return ranked.slice(0, 6).map((tool) => ({
+  return ranked.slice(0, 5).map((tool) => ({
     name: tool.name,
     type: tool.type,
     match: tool.match,
     description: tool.description,
-    strengths: tool.strengths,
-    watch: tool.watch,
-    officialUrl: tool.url
+    strengths: tool.strengths.slice(0, 2),
+    watch: tool.watch
   }));
 }
 
-async function requestConnectedRaptolio(message, ranked, options = {}) {
-  const modelId = options.modelId || selectedRaptolioModelId;
-  const response = await fetch("/api/ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message,
-      model: modelId,
-      mode: options.mode || "chat",
-      history: options.history || [],
-      recommendations: recommendationPayload(ranked)
-    })
-  });
-  let payload = {};
-  try { payload = await response.json(); } catch { /* The status below supplies a safe error. */ }
-  if (!response.ok) throw new Error(payload.error || "The real AI service is unavailable right now. Please try again.");
-  if (!payload.answer) throw new Error("The real AI service returned an empty answer. Please try again.");
-  return payload;
+const localAIModelId = "SmolLM2-360M-Instruct-q4f32_1-MLC";
+const localAILibraryUrl = "https://esm.run/@mlc-ai/web-llm@0.2.89";
+let localAIEngine = null;
+let localAIEnginePromise = null;
+let localAIGenerationQueue = Promise.resolve();
+
+function setAIConnectionStatus(message, state = "checking") {
+  if (!aiConnectionStatus) return;
+  aiConnectionStatus.className = `ai-connection-status ${state}`;
+  aiConnectionStatus.innerHTML = `<i></i>${escapeHtml(message)}`;
 }
 
-async function refreshAIConnectionStatus() {
-  if (!aiConnectionStatus) return;
-  try {
-    const response = await fetch("/api/ai/status", { headers: { Accept: "application/json" } });
-    const payload = await response.json();
-    aiConnectionStatus.className = `ai-connection-status ${payload.connected ? "connected" : "disconnected"}`;
-    aiConnectionStatus.innerHTML = `<i></i>${payload.connected ? `Real AI connected · ${escapeHtml(payload.model || "ready")}` : "API key needed for real answers"}`;
-  } catch {
-    aiConnectionStatus.className = "ai-connection-status disconnected";
-    aiConnectionStatus.innerHTML = "<i></i>AI server unavailable";
+function localAIProfile(modelId) {
+  const profiles = {
+    spark: { style: "Be quick and direct. Give one favorite and at most two alternatives.", maxTokens: 170, temperature: 0.72 },
+    max: { style: "Balance quality, simplicity, and tradeoffs. Give a useful shortlist and a concrete next step.", maxTokens: 260, temperature: 0.76 },
+    ultra: { style: "Analyze the task in depth. Compare viable approaches, dependencies, and tradeoffs before deciding.", maxTokens: 360, temperature: 0.7 },
+    magnesium: { style: "Be analytical. Separate facts, assumptions, and verification steps, especially for research, data, and technical work.", maxTokens: 300, temperature: 0.62 },
+    raptor: { style: "Be decisive and strategic. Name a favorite, explain why it wins, give a strong backup, and provide an actionable workflow.", maxTokens: 280, temperature: 0.68 }
+  };
+  return profiles[modelId] || profiles.spark;
+}
+
+function localAIInstructions(modelId, mode) {
+  const model = raptolioModels[modelId] || raptolioModels.spark;
+  const profile = localAIProfile(modelId);
+  return `You are ${model.name}, a private AI assistant running directly inside the user's browser. ${profile.style} Answer the actual question with fresh, specific reasoning instead of a fixed template. You may answer general questions. When recommending AI products, use only the supplied AI Scouter catalog candidates for product claims. Never invent pricing or features. Keep the answer clear and easy to scan.${mode === "search" ? " Lead with a concise recommendation because this answer appears above ranked cards." : " Continue the conversation naturally."}`;
+}
+
+async function ensureLocalAI(onProgress = () => {}) {
+  if (!("gpu" in navigator)) throw new Error("Private AI needs a browser with WebGPU support. Try a current version of Chrome, Edge, or another WebGPU-enabled browser.");
+  if (localAIEngine) return localAIEngine;
+  if (!localAIEnginePromise) {
+    onProgress("Preparing the private AI engine…");
+    setAIConnectionStatus("Preparing private AI…", "checking");
+    localAIEnginePromise = import(localAILibraryUrl)
+      .then(({ CreateMLCEngine }) => CreateMLCEngine(localAIModelId, {
+        initProgressCallback: (progress) => {
+          const percent = Number.isFinite(progress?.progress) ? Math.round(progress.progress * 100) : null;
+          const message = percent === null ? "Loading private AI…" : `Downloading private AI · ${percent}%`;
+          setAIConnectionStatus(message, "checking");
+          onProgress(`${message} The model is cached after the first download.`);
+        }
+      }))
+      .then((engine) => {
+        localAIEngine = engine;
+        setAIConnectionStatus("Private AI active on this device", "connected");
+        return engine;
+      })
+      .catch((error) => {
+        localAIEnginePromise = null;
+        setAIConnectionStatus("Private AI could not start", "disconnected");
+        throw new Error(`Private AI could not start on this device. ${error?.message || "Check WebGPU support and your connection for the first model download."}`);
+      });
   }
+  return localAIEnginePromise;
+}
+
+async function requestLocalRaptolio(message, ranked, options = {}) {
+  const modelId = options.modelId || selectedRaptolioModelId;
+  const profile = localAIProfile(modelId);
+  const candidates = recommendationPayload(ranked);
+  const history = (options.history || []).slice(-6).map((item) => ({
+    role: item.role === "assistant" ? "assistant" : "user",
+    content: String(item.content || "").slice(0, 1200)
+  }));
+  const prompt = `${message}\n\nAI Scouter catalog candidates:\n${JSON.stringify(candidates)}`;
+  const generation = localAIGenerationQueue.then(async () => {
+    const engine = await ensureLocalAI(options.onProgress);
+    options.onProgress?.("Generating a unique answer on this device…");
+    setAIConnectionStatus("Generating privately on this device…", "checking");
+    const completion = await engine.chat.completions.create({
+      messages: [
+        { role: "system", content: localAIInstructions(modelId, options.mode || "chat") },
+        ...history,
+        { role: "user", content: prompt }
+      ],
+      temperature: profile.temperature,
+      max_tokens: profile.maxTokens
+    });
+    const answer = completion?.choices?.[0]?.message?.content?.trim();
+    if (!answer) throw new Error("The private model returned an empty answer. Please try again.");
+    setAIConnectionStatus("Private AI active on this device", "connected");
+    return { answer, model: raptolioModels[modelId]?.name || "Raptolio", providerModel: localAIModelId };
+  });
+  localAIGenerationQueue = generation.catch(() => {});
+  return generation;
+}
+
+function refreshAIConnectionStatus() {
+  if (!aiConnectionStatus) return;
+  if (!("gpu" in navigator)) {
+    setAIConnectionStatus("WebGPU browser required for private AI", "disconnected");
+    return;
+  }
+  setAIConnectionStatus(localAIEngine ? "Private AI active on this device" : "Private AI ready · no API key", localAIEngine ? "connected" : "checking");
 }
 
 async function sendChatMessage(message) {
@@ -1352,20 +1422,27 @@ async function sendChatMessage(message) {
   const modelId = selectedRaptolioModelId;
   const ranked = scoreToolsForModel({ task: cleanMessage, category: "", priority: "quality", budget: "paid", sensitive: false }, modelId);
   appendChatMessage("user", cleanMessage);
-  const assistantArticle = appendChatMessage("assistant", "Thinking with the connected AI", ranked, modelId);
+  const assistantArticle = appendChatMessage("assistant", "Preparing private on-device AI", ranked, modelId);
   assistantArticle.classList.add("is-loading");
   if (chatForm) chatForm.querySelector("button[type='submit']").disabled = true;
   const history = chatHistory.slice(-8);
   chatHistory.push({ role: "user", content: cleanMessage });
   try {
-    const payload = await requestConnectedRaptolio(cleanMessage, ranked, { modelId, mode: "chat", history });
+    const payload = await requestLocalRaptolio(cleanMessage, ranked, {
+      modelId,
+      mode: "chat",
+      history,
+      onProgress: (message) => {
+        if (assistantArticle.isConnected) assistantArticle.querySelector("p").textContent = message;
+      }
+    });
     assistantArticle.querySelector("p").innerHTML = formatAIText(payload.answer);
-    assistantArticle.querySelector("small").textContent = `${payload.model || raptolioModels[modelId].name} · Connected AI`;
+    assistantArticle.querySelector("small").textContent = `${payload.model || raptolioModels[modelId].name} · Private on-device AI`;
     chatHistory.push({ role: "assistant", content: payload.answer });
   } catch (error) {
     assistantArticle.classList.add("is-error");
     assistantArticle.querySelector("p").textContent = error.message;
-    assistantArticle.querySelector("small").textContent = `${raptolioModels[modelId].name} · Connection required`;
+    assistantArticle.querySelector("small").textContent = `${raptolioModels[modelId].name} · Local AI unavailable`;
     refreshAIConnectionStatus();
   } finally {
     assistantArticle.classList.remove("is-loading");

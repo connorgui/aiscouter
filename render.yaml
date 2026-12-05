@@ -11,10 +11,6 @@ services:
         fromDatabase:
           name: ai-scouter-db
           property: connectionString
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: AI_MODEL
-        value: gpt-4.1-mini
 databases:
   - name: ai-scouter-db
     plan: free
