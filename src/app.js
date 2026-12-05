@@ -360,6 +360,7 @@ const chatModelList = document.querySelector("#chat-model-list");
 const chatMessages = document.querySelector("#chat-messages");
 const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
+const chatThinkToggle = document.querySelector("#chat-think-toggle");
 const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 const welcomeSeenKey = "ai-scouter-welcome-seen";
 if (homeWelcomeHost && standardHome) homeWelcomeHost.append(standardHome);
@@ -372,6 +373,7 @@ let selectedSplitToolId = "chatgpt";
 let savedToolIds = new Set(JSON.parse(localStorage.getItem("ai-scouter-saved") || "[]"));
 let comparedToolIds = ["chatgpt", "claude"];
 let selectedRaptolioModelId = localStorage.getItem("raptolio-model") || "spark";
+let chatThinkEnabled = false;
 const folioVaultKey = "ai-scouter-folio-vault";
 let folioVaultUnlocked = sessionStorage.getItem(folioVaultKey) === "unlocked";
 const appearanceDefaults = { mode: "light", palette: "default", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2 };
@@ -1003,6 +1005,7 @@ function showPage(pageName, updateHash = true) {
   const validPage = document.querySelector(`[data-page="${pageName}"]`) ? pageName : "home";
   if (validPage !== "home" && document.documentElement.dataset.visitor === "new") completeWelcome();
   document.querySelectorAll(".app-page").forEach((page) => page.classList.toggle("active", page.dataset.page === validPage));
+  document.documentElement.dataset.activePage = validPage;
   const primaryToolsNavLink = document.querySelector('.sidebar nav .nav-link[data-page-link="tools"]');
   document.querySelectorAll("[data-page-link]").forEach((link) => {
     const duplicateToolsNav = validPage === "tools" && link.classList.contains("nav-link") && link.dataset.pageLink === "tools" && link !== primaryToolsNavLink;
@@ -1330,21 +1333,27 @@ function setAIConnectionStatus(message, state = "checking") {
   aiConnectionStatus.innerHTML = `<i></i>${escapeHtml(message)}`;
 }
 
-function localAIProfile(modelId) {
+function localAIProfile(modelId, think = false) {
   const profiles = {
-    spark: { style: "Be quick and direct. Give one favorite and at most two alternatives.", maxTokens: 170, temperature: 0.72 },
-    max: { style: "Balance quality, simplicity, and tradeoffs. Give a useful shortlist and a concrete next step.", maxTokens: 260, temperature: 0.76 },
-    ultra: { style: "Analyze the task in depth. Compare viable approaches, dependencies, and tradeoffs before deciding.", maxTokens: 360, temperature: 0.7 },
-    magnesium: { style: "Be analytical. Separate facts, assumptions, and verification steps, especially for research, data, and technical work.", maxTokens: 300, temperature: 0.62 },
-    raptor: { style: "Be decisive and strategic. Name a favorite, explain why it wins, give a strong backup, and provide an actionable workflow.", maxTokens: 280, temperature: 0.68 }
+    spark: { style: "Be warm, helpful, and conversational. Match the answer length to the question: simple questions can be brief, while complex questions deserve a thorough explanation.", maxTokens: 320, temperature: 0.74 },
+    max: { style: "Be friendly and practical. Balance quality, simplicity, and tradeoffs, then offer a useful next step when it would help.", maxTokens: 460, temperature: 0.76 },
+    ultra: { style: "Be thoughtful, friendly, and thorough. Explore viable approaches, dependencies, and tradeoffs before giving a clear conclusion.", maxTokens: 620, temperature: 0.7 },
+    magnesium: { style: "Be approachable and analytical. Separate facts, assumptions, and verification steps, especially for research, data, and technical work.", maxTokens: 520, temperature: 0.64 },
+    raptor: { style: "Be confident, personable, and strategic. Name a favorite when appropriate, explain why it wins, give a strong backup, and provide an actionable workflow.", maxTokens: 500, temperature: 0.69 }
   };
-  return profiles[modelId] || profiles.spark;
+  const profile = profiles[modelId] || profiles.spark;
+  return think ? {
+    ...profile,
+    style: `${profile.style} Think through the problem carefully before answering. Consider assumptions and alternatives, then present a useful summary of the reasoning without exposing hidden chain-of-thought.`,
+    maxTokens: Math.min(760, Math.round(profile.maxTokens * 1.35)),
+    temperature: Math.max(0.55, profile.temperature - 0.08)
+  } : profile;
 }
 
-function localAIInstructions(modelId, mode) {
+function localAIInstructions(modelId, mode, think = false) {
   const model = raptolioModels[modelId] || raptolioModels.spark;
-  const profile = localAIProfile(modelId);
-  return `You are ${model.name}, a private AI assistant running directly inside the user's browser. ${profile.style} Answer the user's latest question directly. Do not repeat or rephrase the request, do not ask the user to provide information they already supplied, and do not use a fixed template. You may answer general questions normally. When catalog candidates are supplied, use only those candidates for AI product claims, clearly name your favorite, and explain the tradeoffs. Never invent pricing or features. Keep the answer clear and easy to scan.${mode === "search" ? " Lead with a concise recommendation because this answer appears above ranked cards." : " Continue the conversation naturally."}`;
+  const profile = localAIProfile(modelId, think);
+  return `You are ${model.name}, a friendly private AI assistant running directly inside the user's browser. ${profile.style} Sound natural and welcoming rather than formal or robotic. Answer the user's latest question directly. Do not repeat or rephrase the request, do not ask for information already supplied, and do not use a fixed template. Never force every response to be concise; use as much detail as the question genuinely needs. You may answer general questions normally. When catalog candidates are supplied, use their names exactly as written and use only those candidates for AI product claims. Name a favorite when the user wants a recommendation and explain the tradeoffs. Never invent pricing or features. Format longer answers into readable paragraphs or short lists.${mode === "search" ? " Begin with the most useful recommendation because this answer appears above ranked cards." : " Continue the conversation naturally and respond with empathy when the situation calls for it."}`;
 }
 
 function shouldUseCatalog(message, mode = "chat") {
@@ -1383,7 +1392,7 @@ async function ensureLocalAI(onProgress = () => {}) {
 
 async function requestLocalRaptolio(message, ranked, options = {}) {
   const modelId = options.modelId || selectedRaptolioModelId;
-  const profile = localAIProfile(modelId);
+  const profile = localAIProfile(modelId, Boolean(options.think));
   const useCatalog = shouldUseCatalog(message, options.mode || "chat");
   const candidates = useCatalog ? recommendationPayload(ranked) : [];
   const history = (options.history || []).slice(-6).map((item) => ({
@@ -1397,7 +1406,7 @@ async function requestLocalRaptolio(message, ranked, options = {}) {
     setAIConnectionStatus("Generating privately on this device…", "checking");
     const completion = await engine.chat.completions.create({
       messages: [
-        { role: "system", content: localAIInstructions(modelId, options.mode || "chat") },
+        { role: "system", content: localAIInstructions(modelId, options.mode || "chat", Boolean(options.think)) },
         ...history,
         { role: "user", content: prompt }
       ],
@@ -1439,6 +1448,7 @@ async function sendChatMessage(message) {
     const payload = await requestLocalRaptolio(cleanMessage, ranked, {
       modelId,
       mode: "chat",
+      think: chatThinkEnabled,
       history,
       onProgress: (message) => {
         if (assistantArticle.isConnected) assistantArticle.querySelector("p").textContent = message;
@@ -1561,6 +1571,16 @@ chatForm?.addEventListener("submit", (event) => {
   sendChatMessage(chatInput.value);
   chatInput.value = "";
   chatInput.focus();
+});
+
+chatThinkToggle?.addEventListener("click", () => {
+  chatThinkEnabled = !chatThinkEnabled;
+  chatThinkToggle.classList.toggle("active", chatThinkEnabled);
+  chatThinkToggle.setAttribute("aria-pressed", String(chatThinkEnabled));
+  chatThinkToggle.title = chatThinkEnabled
+    ? "Think is on: Raptolio will analyze more deeply before answering"
+    : "Spend more time analyzing before answering";
+  showToast(chatThinkEnabled ? "Think mode on" : "Think mode off");
 });
 
 directory.addEventListener("click", (event) => {
