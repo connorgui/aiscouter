@@ -145,6 +145,11 @@ async function serveStatic(response, pathname) {
     response.writeHead(200, { "Content-Type": types[extname(filePath)] || "application/octet-stream", "Cache-Control": "no-store, max-age=0", ...securityHeaders });
     createReadStream(filePath).pipe(response);
   } catch {
+    if (!extname(safePath)) {
+      response.writeHead(200, { "Content-Type": types[".html"], "Cache-Control": "no-store, max-age=0", ...securityHeaders });
+      createReadStream(join(root, "index.html")).pipe(response);
+      return;
+    }
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", ...securityHeaders });
     response.end("Not found");
   }

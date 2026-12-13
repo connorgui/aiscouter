@@ -302,6 +302,7 @@ const boldToggle = document.querySelector("#bold-toggle");
 const boldLabel = document.querySelector("#bold-label");
 const floatingSidebarToggle = document.querySelector("#floating-sidebar-toggle");
 const floatingSidebarLabel = document.querySelector("#floating-sidebar-label");
+const navigationGrid = document.querySelector("#navigation-grid");
 const hoverInfoToggle = document.querySelector("#hover-info-toggle");
 const hoverInfoLabel = document.querySelector("#hover-info-label");
 const cornerSettings = document.querySelector("#corner-settings");
@@ -376,7 +377,7 @@ let selectedRaptolioModelId = localStorage.getItem("raptolio-model") || "spark";
 let chatThinkEnabled = false;
 const folioVaultKey = "ai-scouter-folio-vault";
 let folioVaultUnlocked = sessionStorage.getItem(folioVaultKey) === "unlocked";
-const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
+const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "top", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
 let appearancePreferences = { ...appearanceDefaults };
 const syncAccountData = () => window.AIScouterAuth?.syncAppData();
 const isFolioPalette = (palette) => palette === "folio";
@@ -414,6 +415,7 @@ try {
 } catch {
   localStorage.removeItem("ai-scouter-preferences");
 }
+if (!["top", "side"].includes(appearancePreferences.navigation)) appearancePreferences.navigation = appearanceDefaults.navigation;
 
 const stacks = [
   { name: "Research to decision", icon: "⌕", description: "Find current evidence, synthesize it, and turn it into a decision-ready brief.", toolIds: ["perplexity", "notebooklm", "claude"], task: "Research a current topic using credible sources, synthesize the evidence, and create a decision brief with risks and recommendations." },
@@ -787,6 +789,7 @@ function renderSavedTools() {
   savedEmpty.hidden = savedTools.length > 0;
   savedDirectory.hidden = savedTools.length === 0;
   savedCount.textContent = String(savedTools.length);
+  document.querySelectorAll(".topbar-saved-count").forEach((count) => { count.textContent = String(savedTools.length); });
   observeDirectoryCards(savedDirectory);
   renderDashboardSavedTools(savedTools);
 }
@@ -1009,17 +1012,31 @@ function openToolArea(targetId) {
   window.setTimeout(() => document.querySelector(`#${targetId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
 }
 
-function showPage(pageName, updateHash = true) {
+function pageFromLocation() {
+  const legacyHash = location.hash.replace(/^#/, "");
+  if (legacyHash && document.querySelector(`[data-page="${legacyHash}"]`)) return legacyHash;
+  const pathPage = decodeURIComponent(location.pathname.split("/").filter(Boolean)[0] || "home");
+  return document.querySelector(`[data-page="${pathPage}"]`) ? pathPage : "home";
+}
+
+function pagePath(pageName) {
+  return `/${pageName || "home"}`;
+}
+
+function showPage(pageName, updateUrl = true) {
   const validPage = document.querySelector(`[data-page="${pageName}"]`) ? pageName : "home";
   if (validPage !== "home" && document.documentElement.dataset.visitor === "new") completeWelcome();
   document.querySelectorAll(".app-page").forEach((page) => page.classList.toggle("active", page.dataset.page === validPage));
   document.documentElement.dataset.activePage = validPage;
-  const primaryToolsNavLink = document.querySelector('.sidebar nav .nav-link[data-page-link="tools"]');
   document.querySelectorAll("[data-page-link]").forEach((link) => {
-    const duplicateToolsNav = validPage === "tools" && link.classList.contains("nav-link") && link.dataset.pageLink === "tools" && link !== primaryToolsNavLink;
-    link.classList.toggle("active", link.dataset.pageLink === validPage && !duplicateToolsNav);
+    const active = link.dataset.pageLink === validPage;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
-  if (updateHash) history.replaceState(null, "", `#${validPage}`);
+  document.querySelectorAll(".topbar-more").forEach((menu) => { menu.open = false; });
+  if (updateUrl && location.pathname !== pagePath(validPage)) history.pushState({ page: validPage }, "", pagePath(validPage));
+  else if (location.hash && document.querySelector(`[data-page="${location.hash.slice(1)}"]`)) history.replaceState({ page: validPage }, "", pagePath(validPage));
   closeNavigation();
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (validPage === "chat") window.setTimeout(prepareLocalAIInBackground, 0);
@@ -1164,6 +1181,11 @@ function syncSettingsControls() {
     button.classList.toggle("selected", selected);
     button.setAttribute("aria-pressed", String(selected));
   });
+  document.querySelectorAll("[data-navigation-option]").forEach((button) => {
+    const selected = button.dataset.navigationOption === appearancePreferences.navigation;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
   radiusRange.value = String(appearancePreferences.radius);
   radiusRange.disabled = folioLocked;
   radiusOutput.textContent = folioLocked ? "Fixed · 6–13 px" : `${appearancePreferences.radius} px`;
@@ -1210,6 +1232,7 @@ function applyAppearance({ save = true } = {}) {
   const folioLocked = isFolioPalette(appearancePreferences.palette);
   root.dataset.palette = appearancePreferences.palette;
   root.dataset.layout = appearancePreferences.layout;
+  root.dataset.navigation = appearancePreferences.navigation;
   root.dataset.floatingSidebar = String(appearancePreferences.floatingSidebar);
   root.dataset.moreInfo = String(appearancePreferences.moreInfo);
   if (!appearancePreferences.moreInfo || appearancePreferences.layout === "split") {
@@ -1802,6 +1825,13 @@ document.querySelector("#layout-grid").addEventListener("click", (event) => {
   applyAppearance();
 });
 
+navigationGrid.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-navigation-option]");
+  if (!button) return;
+  appearancePreferences.navigation = button.dataset.navigationOption;
+  applyAppearance();
+});
+
 folioAccent.addEventListener("input", () => {
   appearancePreferences.folioAccent = folioAccent.value;
   applyAppearance();
@@ -1998,7 +2028,7 @@ document.querySelector(".settings-list").addEventListener("click", (event) => {
     liquidBackgroundUpload.value = "";
   }
   applyAppearance();
-  const labels = { mode: "Appearance", palette: "Theme", layout: "Layout", floatingSidebar: "Floating side panel", radius: "Corner roundness", bold: "Typography", moreInfo: "Scroll information", folioAccent: "Folio accent", folioBackground: "Folio dark background", folioLightBackground: "Folio light background", liquidGlass: "Glass intensity", liquidBackground: "Liquid background", liquidBackgroundImage: "Custom background", liquidTint: "Glass tint" };
+  const labels = { mode: "Appearance", palette: "Theme", layout: "Layout", navigation: "Navigation", floatingSidebar: "Floating side panel", radius: "Corner roundness", bold: "Typography", moreInfo: "Scroll information", folioAccent: "Folio accent", folioBackground: "Folio dark background", folioLightBackground: "Folio light background", liquidGlass: "Glass intensity", liquidBackground: "Liquid background", liquidBackgroundImage: "Custom background", liquidTint: "Glass tint" };
   showToast(`${labels[setting]} reset`);
 });
 
@@ -2051,7 +2081,7 @@ blueprintOutput.addEventListener("click", async (event) => {
   if (actionButton.dataset.blueprintAction === "matcher") useTask(blueprint.goal);
 });
 
-window.addEventListener("hashchange", () => showPage(location.hash.slice(1) || "home", false));
+window.addEventListener("popstate", () => showPage(pageFromLocation(), false));
 window.addEventListener("ai-scouter-toast", (event) => showToast(event.detail || "Account updated"));
 window.addEventListener("ai-scouter-auth-change", (event) => {
   if (event.detail?.signedIn) completeWelcome();
@@ -2068,6 +2098,6 @@ window.addEventListener("ai-scouter-account-data", (event) => {
   renderDirectory(); renderSavedTools(); renderFolioDashboard(); renderSplitWorkspace(); applyDirectoryFilters();
 });
 applyAppearance({ save: false });
-showPage(location.hash.slice(1) || "home", false);
+showPage(pageFromLocation(), false);
 refreshAIConnectionStatus();
 if (document.documentElement.dataset.visitor === "new") localStorage.setItem(welcomeSeenKey, "1");

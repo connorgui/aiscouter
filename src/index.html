@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <script>
       (() => {
-        const defaults = { mode: "light", palette: "raptolio", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
+        const defaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "top", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
         let preferences = defaults;
         const storedPreferencesRaw = localStorage.getItem("ai-scouter-preferences");
         try {
@@ -40,6 +40,7 @@
             localStorage.setItem("ai-scouter-preferences", JSON.stringify(preferences));
           }
         } catch {}
+        if (!["top", "side"].includes(preferences.navigation)) preferences.navigation = defaults.navigation;
         const root = document.documentElement;
         const returningVisitor = localStorage.getItem("ai-scouter-welcome-seen") === "1"
           || storedPreferencesRaw !== null
@@ -52,6 +53,7 @@
         const folioPalette = preferences.palette === "folio";
         root.dataset.palette = preferences.palette;
         root.dataset.layout = preferences.layout;
+        root.dataset.navigation = preferences.navigation;
         root.dataset.floatingSidebar = String(preferences.floatingSidebar);
         root.dataset.moreInfo = String(preferences.moreInfo);
         root.dataset.liquidBackground = "mode";
@@ -115,41 +117,76 @@
         root.style.colorScheme = effectiveMode;
       })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=20261212a" />
-    <script src="/app.js?v=20261212a" type="module"></script>
-    <script src="/auth.js?v=20261212a" type="module"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261213a" />
+    <script src="/app.js?v=20261213a" type="module"></script>
+    <script src="/auth.js?v=20261213a" type="module"></script>
     <title>Raptolio — Find the right AI for the job</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="app-shell">
+      <header class="desktop-topbar" id="desktop-topbar">
+        <a class="brand topbar-brand" href="/home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
+        <nav class="topbar-primary" aria-label="Primary navigation">
+          <a href="/home" data-page-link="home">Home</a>
+          <a href="/tools" data-page-link="tools">AI Tools</a>
+          <a href="/chat" data-page-link="chat">AI Chat</a>
+          <a href="/stacks" data-page-link="stacks">Stacks</a>
+          <a href="/compare" data-page-link="compare">Compare</a>
+        </nav>
+        <div class="topbar-actions">
+          <details class="topbar-more">
+            <summary>More</summary>
+            <div class="topbar-menu">
+              <span>Discover</span>
+              <a href="/home" data-page-link="home">Home</a>
+              <a href="/tools" data-page-link="tools">AI Tools</a>
+              <a href="/chat" data-page-link="chat">AI Chat</a>
+              <a href="/stacks" data-page-link="stacks">Stacks</a>
+              <a href="/compare" data-page-link="compare">Compare</a>
+              <span>Build</span>
+              <a href="/workflows" data-page-link="workflows">Workflows</a>
+              <a href="/advanced" data-page-link="advanced">Advanced</a>
+              <a href="/use-cases" data-page-link="use-cases">Use cases</a>
+              <a href="/skills" data-page-link="skills">AI skills</a>
+              <span>Library &amp; learn</span>
+              <a href="/saved" data-page-link="saved">Saved <b class="topbar-saved-count">0</b></a>
+              <a href="/updates" data-page-link="updates">AI updates</a>
+              <a href="/resources" data-page-link="resources">Resources</a>
+              <a href="/settings" data-page-link="settings">Settings</a>
+            </div>
+          </details>
+          <a class="topbar-saved" href="/saved" data-page-link="saved" aria-label="Open saved tools">♡ <span>Saved</span></a>
+          <button class="account-trigger account-topbar" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your tools</small></span></button>
+        </div>
+      </header>
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-top">
-          <a class="brand" href="#home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
+          <a class="brand" href="/home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">◫</button>
           <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation">×</button>
         </div>
         <nav aria-label="Primary navigation">
-          <a href="#home" data-page-link="home" class="nav-link active"><span aria-hidden="true">⌂</span>Home</a>
+          <a href="/home" data-page-link="home" class="nav-link active"><span aria-hidden="true">⌂</span>Home</a>
           <p>Discover</p>
-          <a href="#tools" data-page-link="tools" class="nav-link"><span aria-hidden="true">✦</span>AI Tools</a>
-          <a href="#chat" data-page-link="chat" class="nav-link"><span aria-hidden="true">◉</span>AI Chat</a>
-          <a href="#stacks" data-page-link="stacks" class="nav-link"><span aria-hidden="true">▱</span>Stacks</a>
-          <a href="#compare" data-page-link="compare" class="nav-link"><span aria-hidden="true">⇄</span>Compare</a>
+          <a href="/tools" data-page-link="tools" class="nav-link"><span aria-hidden="true">✦</span>AI Tools</a>
+          <a href="/chat" data-page-link="chat" class="nav-link"><span aria-hidden="true">◉</span>AI Chat</a>
+          <a href="/stacks" data-page-link="stacks" class="nav-link"><span aria-hidden="true">▱</span>Stacks</a>
+          <a href="/compare" data-page-link="compare" class="nav-link"><span aria-hidden="true">⇄</span>Compare</a>
           <p>Build</p>
-          <a href="#workflows" data-page-link="workflows" class="nav-link"><span aria-hidden="true">⌘</span>Workflows</a>
-          <a href="#advanced" data-page-link="advanced" class="nav-link"><span aria-hidden="true">◈</span>Advanced</a>
-          <a href="#use-cases" data-page-link="use-cases" class="nav-link"><span aria-hidden="true">↗</span>Use cases</a>
-          <a href="#skills" data-page-link="skills" class="nav-link"><span aria-hidden="true">✣</span>AI skills</a>
+          <a href="/workflows" data-page-link="workflows" class="nav-link"><span aria-hidden="true">⌘</span>Workflows</a>
+          <a href="/advanced" data-page-link="advanced" class="nav-link"><span aria-hidden="true">◈</span>Advanced</a>
+          <a href="/use-cases" data-page-link="use-cases" class="nav-link"><span aria-hidden="true">↗</span>Use cases</a>
+          <a href="/skills" data-page-link="skills" class="nav-link"><span aria-hidden="true">✣</span>AI skills</a>
           <p>My library</p>
-          <a href="#saved" data-page-link="saved" class="nav-link"><span aria-hidden="true">♡</span>Saved <b class="nav-count" id="saved-count">0</b></a>
+          <a href="/saved" data-page-link="saved" class="nav-link"><span aria-hidden="true">♡</span>Saved <b class="nav-count" id="saved-count">0</b></a>
           <p>Stay current</p>
-          <a href="#updates" data-page-link="updates" class="nav-link"><span aria-hidden="true">▤</span>AI updates</a>
+          <a href="/updates" data-page-link="updates" class="nav-link"><span aria-hidden="true">▤</span>AI updates</a>
           <p>Learn</p>
-          <a href="#resources" data-page-link="resources" class="nav-link"><span aria-hidden="true">▧</span>Resources</a>
-          <a href="#settings" data-page-link="settings" class="nav-link"><span aria-hidden="true">⚙</span>Settings</a>
+          <a href="/resources" data-page-link="resources" class="nav-link"><span aria-hidden="true">▧</span>Resources</a>
+          <a href="/settings" data-page-link="settings" class="nav-link"><span aria-hidden="true">⚙</span>Settings</a>
         </nav>
-        <div class="sidebar-note"><span>A LITTLE CLARITY, EVERY DAY</span><strong>Good AI choices start with understanding.</strong><p>Compare the fit, strengths, and tradeoffs behind every recommendation.</p><a href="#how-it-works" data-page-link="tools">How matching works ↗</a></div>
+        <div class="sidebar-note"><span>A LITTLE CLARITY, EVERY DAY</span><strong>Good AI choices start with understanding.</strong><p>Compare the fit, strengths, and tradeoffs behind every recommendation.</p><a href="/tools" data-page-link="tools">How matching works</a></div>
         <button class="account-trigger account-sidebar" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your saved tools</small></span><i aria-hidden="true">›</i></button>
         <button class="theme-label" id="theme-toggle" type="button" aria-label="Switch appearance"><span>☼</span> <b>Light theme</b></button>
       </aside>
@@ -157,7 +194,7 @@
 
       <div class="workspace">
         <header class="mobile-header">
-          <a class="brand" href="#home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong></span></a>
+          <a class="brand" href="/home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong></span></a>
           <div class="mobile-actions"><button class="account-trigger account-mobile" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><b data-account-label>Sign in</b></button><button class="menu-button" id="menu-button" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button></div>
         </header>
 
@@ -214,22 +251,22 @@
               </div>
               <header class="standard-home-nav">
                 <a class="standard-home-brand" href="#standard-home" aria-label="Raptolio welcome"><span class="standard-home-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio</strong><small>Choose with clarity</small></span></a>
-                <nav aria-label="Welcome page"><a href="#tools" data-welcome-target="matcher">Matcher</a><a href="#tools" data-welcome-target="directory">Directory</a><button type="button" data-go-page="stacks">Stacks</button><a href="#tools" data-welcome-target="how-it-works">How it works</a></nav>
+                <nav aria-label="Welcome page"><a href="/tools" data-welcome-target="matcher">Matcher</a><a href="/tools" data-welcome-target="directory">Directory</a><button type="button" data-go-page="stacks">Stacks</button><a href="/tools" data-welcome-target="how-it-works">How it works</a></nav>
               </header>
               <div class="standard-home-content">
                 <div class="standard-home-copy">
                   <span class="standard-home-kicker">A clearer way to choose AI</span>
                   <h1 id="standard-home-title">Scout.<br />Compare.<br /><em>Choose.</em></h1>
                   <p>Describe the work in front of you, inspect the tradeoffs that matter, and build a practical AI stack without the clutter.</p>
-                  <div class="standard-home-actions"><a class="standard-home-primary" href="#tools" data-welcome-target="matcher">Scout your task</a><a class="standard-home-secondary" href="#tools" data-welcome-target="directory">Browse tools</a></div>
+                  <div class="standard-home-actions"><a class="standard-home-primary" href="/tools" data-welcome-target="matcher">Scout your task</a><a class="standard-home-secondary" href="/tools" data-welcome-target="directory">Browse tools</a></div>
                   <div class="standard-home-proof" aria-label="Raptolio highlights"><span><strong>17</strong><small>tools in the catalog</small></span><span><strong>6</strong><small>fit dimensions</small></span><span><strong>1</strong><small>workspace to sync</small></span></div>
                 </div>
                 <aside class="standard-launch-card" aria-labelledby="standard-launch-title">
                   <div class="standard-launch-topline"><span>START HERE</span><i><b></b>Matcher ready</i></div>
                   <h2 id="standard-launch-title">Where do you want to begin?</h2>
                   <div class="standard-launch-options">
-                    <a href="#tools" data-welcome-target="matcher"><span aria-hidden="true">01</span><b>Find my AI<small>Match a tool to your task</small></b><i aria-hidden="true">+</i></a>
-                    <a href="#tools" data-welcome-target="directory"><span aria-hidden="true">02</span><b>Browse AI tools<small>Explore the full catalog</small></b><i aria-hidden="true">+</i></a>
+                    <a href="/tools" data-welcome-target="matcher"><span aria-hidden="true">01</span><b>Find my AI<small>Match a tool to your task</small></b><i aria-hidden="true">+</i></a>
+                    <a href="/tools" data-welcome-target="directory"><span aria-hidden="true">02</span><b>Browse AI tools<small>Explore the full catalog</small></b><i aria-hidden="true">+</i></a>
                     <button type="button" data-go-page="stacks"><span aria-hidden="true">03</span><b>Build a stack<small>Combine tools that work together</small></b><i aria-hidden="true">+</i></button>
                   </div>
                   <button class="standard-home-signin account-trigger" type="button"><span>Sign in to sync your workspace</span><b aria-hidden="true">+</b></button>
@@ -242,14 +279,14 @@
             <section class="standard-home-paths" id="standard-paths" aria-labelledby="standard-paths-title">
               <div class="standard-section-heading"><span>CHOOSE YOUR PATH</span><h2 id="standard-paths-title">From question to confident choice.</h2><p>Start with the part of the decision you need help with. Every path keeps the evidence and tradeoffs visible.</p></div>
               <div class="standard-path-grid">
-                <a class="standard-path-card standard-path-scout" href="#tools" data-welcome-target="matcher"><span>Match a task</span><h3>Scout the right starting point.</h3><p>Turn a plain-language goal into a ranked, explainable set of tools.</p><div aria-hidden="true"><i>Task</i><b>Best fit</b><i>Tradeoffs</i></div><strong>Open the matcher</strong></a>
-                <a class="standard-path-card standard-path-compare" href="#tools" data-welcome-target="directory"><span>Explore the field</span><h3>See the catalog clearly.</h3><p>Search by product, task, or output and inspect what each tool does best.</p><div aria-hidden="true"><i>Research</i><i>Code</i><i>Media</i></div><strong>Browse the directory</strong></a>
+                <a class="standard-path-card standard-path-scout" href="/tools" data-welcome-target="matcher"><span>Match a task</span><h3>Scout the right starting point.</h3><p>Turn a plain-language goal into a ranked, explainable set of tools.</p><div aria-hidden="true"><i>Task</i><b>Best fit</b><i>Tradeoffs</i></div><strong>Open the matcher</strong></a>
+                <a class="standard-path-card standard-path-compare" href="/tools" data-welcome-target="directory"><span>Explore the field</span><h3>See the catalog clearly.</h3><p>Search by product, task, or output and inspect what each tool does best.</p><div aria-hidden="true"><i>Research</i><i>Code</i><i>Media</i></div><strong>Browse the directory</strong></a>
                 <button class="standard-path-card standard-path-stack" type="button" data-go-page="stacks"><span>Build a workflow</span><h3>Combine focused tools.</h3><p>Use a researcher, maker, and reviewer instead of forcing one tool to do everything.</p><div aria-hidden="true"><i>Find</i><b>+</b><i>Make</i><b>+</b><i>Review</i></div><strong>Explore AI stacks</strong></button>
               </div>
             </section>
             <section class="standard-home-spotlight" aria-labelledby="standard-spotlight-title">
               <div class="standard-ai-visual" aria-hidden="true"><i class="standard-ai-ring standard-ai-ring-one"></i><i class="standard-ai-ring standard-ai-ring-two"></i><i class="standard-ai-ring standard-ai-ring-three"></i><b>AI</b><span class="standard-ai-chip standard-ai-chip-one">Strongest fit</span><span class="standard-ai-chip standard-ai-chip-two">Tradeoffs clear</span><span class="standard-ai-chip standard-ai-chip-three">Official source</span></div>
-              <div class="standard-spotlight-copy"><span>THE RAPTOLIO METHOD</span><h2 id="standard-spotlight-title">Ask. Compare. Move forward.</h2><p>Raptolio weighs the task, the output, your priorities, budget, and privacy needs. You get a recommendation you can inspect instead of a black-box answer.</p><a href="#tools" data-welcome-target="matcher">Try the matcher</a></div>
+              <div class="standard-spotlight-copy"><span>THE RAPTOLIO METHOD</span><h2 id="standard-spotlight-title">Ask. Compare. Move forward.</h2><p>Raptolio weighs the task, the output, your priorities, budget, and privacy needs. You get a recommendation you can inspect instead of a black-box answer.</p><a href="/tools" data-welcome-target="matcher">Try the matcher</a></div>
             </section>
           </section>
           <section class="split-workbench" id="split-workbench" aria-labelledby="split-title">
@@ -440,6 +477,10 @@
                   <button type="button" class="layout-option" data-layout-option="split" aria-pressed="false"><i class="layout-preview layout-split"><span></span><span></span><span></span></i><strong>Side by side</strong><small>List + tool profile</small></button>
                   <button type="button" class="layout-option" data-layout-option="compact" aria-pressed="false"><i class="layout-preview layout-compact"><span></span><span></span><span></span></i><strong>Compact</strong><small>Dense tool rows</small></button>
                 </div></section>
+                <section class="settings-card"><div class="settings-card-head"><div><span>NAVIGATION LAYOUT</span><h2>Choose how you move around</h2><p>The top bar is the responsive default. Choose the sidebar when you prefer a persistent page list.</p></div><button class="setting-reset" type="button" data-reset-setting="navigation">Reset</button></div><div class="layout-grid navigation-grid" id="navigation-grid">
+                  <button type="button" class="layout-option selected" data-navigation-option="top" aria-pressed="true"><i class="layout-preview navigation-top"><span></span><span></span><span></span></i><strong>Top bar</strong><small>Default · adaptive menu</small></button>
+                  <button type="button" class="layout-option" data-navigation-option="side" aria-pressed="false"><i class="layout-preview navigation-side"><span></span><span></span><span></span></i><strong>Sidebar</strong><small>Persistent page list</small></button>
+                </div></section>
                 <section class="settings-card compact-setting" id="floating-sidebar-settings"><div><span>NAVIGATION</span><h2>Floating side panel</h2><p>Lift the sidebar away from the page edge with Nova-style inset spacing, depth, and adaptive corners in every theme.</p></div><div class="setting-control-row"><label class="switch-control"><input id="floating-sidebar-toggle" type="checkbox" checked /><span><i></i></span><b id="floating-sidebar-label">On</b></label><button class="setting-reset" type="button" data-reset-setting="floatingSidebar">Reset</button></div></section>
                 <section class="settings-card compact-setting" id="hover-info-settings"><div><span>TOOL DETAILS</span><h2>More information on scroll</h2><p>When enabled, hover over a card and scroll down to reveal capabilities, strengths, and tradeoffs. Side by Side already shows the full profile.</p></div><div class="setting-control-row"><label class="switch-control"><input id="hover-info-toggle" type="checkbox" /><span><i></i></span><b id="hover-info-label">Off</b></label><button class="setting-reset" type="button" data-reset-setting="moreInfo">Reset</button></div></section>
                 <section class="settings-card folio-color-setting" id="folio-color-setting" hidden><div class="folio-color-intro"><span>FOLIO COLORS</span><h2>Customize the fixed theme</h2><p>Folio’s typography, radius, and spacing stay fixed. Its layout, accent, and background remain independently selectable.</p></div><div class="folio-color-controls"><div class="color-setting-row"><label class="color-control"><input id="folio-accent" type="color" value="#afca7d" aria-label="Folio accent color" /><span><b>Accent color</b><small id="folio-color-value">#AFCA7D</small></span></label><button class="setting-reset" type="button" data-reset-setting="folioAccent">Reset</button></div><div class="color-setting-row"><label class="color-control"><input id="folio-background" type="color" value="#0f1711" aria-label="Folio background color" /><span><b>Background color</b><small id="folio-background-value">#0F1711</small></span></label><button class="setting-reset" type="button" data-reset-setting="folioBackground">Reset</button></div></div></section>
@@ -485,7 +526,7 @@
           </section>
         </main>
 
-        <footer><div><strong>Raptolio</strong><p>Find the right AI. Move with confidence.</p></div><small>Product capabilities and plans change quickly. Verify current features, pricing, and data policies before choosing or purchasing a tool.</small><a href="#home" data-page-link="home">Back home ↑</a><small class="folio-credit">Credits of the Folio theme go to Felix Koiviestoinen.</small></footer>
+        <footer><div><strong>Raptolio</strong><p>Find the right AI. Move with confidence.</p></div><small>Product capabilities and plans change quickly. Verify current features, pricing, and data policies before choosing or purchasing a tool.</small><a href="/home" data-page-link="home">Back home ↑</a><small class="folio-credit">Credits of the Folio theme go to Felix Koiviestoinen.</small></footer>
       </div>
     </div>
     <dialog class="tool-dialog" id="tool-dialog"><button class="dialog-close" id="dialog-close" type="button" aria-label="Close tool details">×</button><div id="dialog-content"></div></dialog>
