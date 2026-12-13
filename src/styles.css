@@ -1787,6 +1787,7 @@ html,body{overflow-x:clip}
 :where(h1,h2,h3,h4,p,small,strong,span){overflow-wrap:anywhere}
 :where(button,a,input,textarea,select,summary){min-width:0;max-width:100%}
 .matcher-card form,.task-composer,.task-meta{width:100%;max-width:none}.task-composer{overflow:hidden}.task-composer textarea{min-width:0}.match-button{flex:0 1 auto;white-space:nowrap}.match-modes{flex-wrap:wrap}.raptolio-model-bar{min-width:0}.raptolio-model-bar>*{min-width:0}.directory-card,.settings-card,.dashboard-header,.dashboard-panel,.dashboard-metrics,.stack-card,.workflow-card,.use-case-card,.lesson-card,.resource-grid article{overflow:hidden}.directory-actions>*{min-width:0}.mobile-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px}.menu-button{flex:0 0 auto}.account-mobile{min-width:0;max-width:min(190px,55vw)}
+.pill-scroll>label{flex:0 0 auto;max-width:none}
 
 @media(max-width:1180px) and (min-width:801px){
   :root[data-navigation="top"] .desktop-topbar{grid-template-columns:minmax(165px,auto) minmax(0,1fr) auto;gap:14px;padding-inline:22px}
