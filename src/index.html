@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Describe your task and let AI Scouter find the AI tool that fits it best." />
-    <meta name="theme-color" content="#dfeefa" />
-    <meta property="og:title" content="AI Scouter — Find the right AI for the job" />
+    <meta name="description" content="Describe your task and let Raptolio find the AI tool that fits it best." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content="Raptolio — Find the right AI for the job" />
     <meta property="og:description" content="A fast, explainable AI tool matcher for real work." />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -15,12 +15,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <script>
       (() => {
-        const defaults = { mode: "light", palette: "default", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2 };
+        const defaults = { mode: "light", palette: "raptolio", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
         let preferences = defaults;
         const storedPreferencesRaw = localStorage.getItem("ai-scouter-preferences");
         try {
           const stored = JSON.parse(storedPreferencesRaw || "{}");
           preferences = { ...defaults, ...stored };
+          if (stored.brandVersion !== 1) {
+            if (!stored.palette || stored.palette === "default") preferences.palette = "raptolio";
+            preferences.brandVersion = 1;
+            localStorage.setItem("ai-scouter-preferences", JSON.stringify(preferences));
+          }
           if (String(preferences.folioLightBackground).toLowerCase() === "#fbfcf8") preferences.folioLightBackground = defaults.folioLightBackground;
           if (preferences.palette === "folio-scouter") preferences.palette = "folio";
           if (!("layout" in stored)) preferences.layout = stored.palette === "folio" ? "split" : "catalog";
@@ -110,17 +115,17 @@
         root.style.colorScheme = effectiveMode;
       })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=20261205a" />
-    <script src="/app.js?v=20261205a" type="module"></script>
-    <script src="/auth.js?v=20261130b" type="module"></script>
-    <title>AI Scouter — Find the right AI for the job</title>
+    <link rel="stylesheet" href="/styles.css?v=20261212a" />
+    <script src="/app.js?v=20261212a" type="module"></script>
+    <script src="/auth.js?v=20261212a" type="module"></script>
+    <title>Raptolio — Find the right AI for the job</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-top">
-          <a class="brand" href="#home" data-page-link="home" aria-label="AI Scouter home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI Scouter<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
+          <a class="brand" href="#home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">◫</button>
           <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation">×</button>
         </div>
@@ -145,15 +150,15 @@
           <a href="#settings" data-page-link="settings" class="nav-link"><span aria-hidden="true">⚙</span>Settings</a>
         </nav>
         <div class="sidebar-note"><span>A LITTLE CLARITY, EVERY DAY</span><strong>Good AI choices start with understanding.</strong><p>Compare the fit, strengths, and tradeoffs behind every recommendation.</p><a href="#how-it-works" data-page-link="tools">How matching works ↗</a></div>
-        <button class="account-trigger account-sidebar" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">S</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your saved tools</small></span><i aria-hidden="true">›</i></button>
+        <button class="account-trigger account-sidebar" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your saved tools</small></span><i aria-hidden="true">›</i></button>
         <button class="theme-label" id="theme-toggle" type="button" aria-label="Switch appearance"><span>☼</span> <b>Light theme</b></button>
       </aside>
       <div class="sidebar-scrim" id="sidebar-scrim"></div>
 
       <div class="workspace">
         <header class="mobile-header">
-          <a class="brand" href="#home" data-page-link="home" aria-label="AI Scouter home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI Scouter<span class="folio-brand-dot" aria-hidden="true"></span></strong></span></a>
-          <div class="mobile-actions"><button class="account-trigger account-mobile" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">S</span><b data-account-label>Sign in</b></button><button class="menu-button" id="menu-button" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button></div>
+          <a class="brand" href="#home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong></span></a>
+          <div class="mobile-actions"><button class="account-trigger account-mobile" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><b data-account-label>Sign in</b></button><button class="menu-button" id="menu-button" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button></div>
         </header>
 
         <main id="main-content">
@@ -170,7 +175,7 @@
             </section>
           </div>
           <div class="app-page" data-page="tools">
-          <section class="folio-dashboard" id="folio-dashboard" aria-label="AI Scouter Folio dashboard">
+          <section class="folio-dashboard" id="folio-dashboard" aria-label="Raptolio Folio dashboard">
             <header class="folio-topbar">
               <div class="folio-crumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
               <label class="folio-global-search"><span class="folio-search-icon" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><circle cx="8.5" cy="8.5" r="4.75"></circle><path d="m12.1 12.1 3.35 3.35"></path></svg></span><input id="folio-search" type="search" placeholder="AI tool, task, or category" autocomplete="off" /><kbd>/</kbd></label>
@@ -178,7 +183,7 @@
               <p><i></i> AI tools · choose your task <b>ⓘ</b></p>
               <button type="button" id="folio-mode-toggle">☾ <span>Dark mode</span></button>
               <button type="button" data-go-page="saved">✦ <span>Saved</span></button>
-              <button class="folio-profile account-trigger" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">S</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your workspace</small></span></button>
+              <button class="folio-profile account-trigger" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your workspace</small></span></button>
             </header>
             <div class="folio-intro">
               <div><span>FIND THE RIGHT AI. MOVE WITH CONFIDENCE.</span><h1>Discover AI tools with a clearer view<span class="folio-dot" aria-hidden="true"></span></h1><p>Find the right AI. Move with confidence.</p></div>
@@ -208,7 +213,7 @@
                 <i class="standard-glow standard-glow-one"></i><i class="standard-glow standard-glow-two"></i><i class="standard-orbit standard-orbit-one"></i><i class="standard-orbit standard-orbit-two"></i><i class="standard-grid"></i>
               </div>
               <header class="standard-home-nav">
-                <a class="standard-home-brand" href="#standard-home" aria-label="AI Scouter welcome"><span class="standard-home-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI Scouter</strong><small>Choose with clarity</small></span></a>
+                <a class="standard-home-brand" href="#standard-home" aria-label="Raptolio welcome"><span class="standard-home-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio</strong><small>Choose with clarity</small></span></a>
                 <nav aria-label="Welcome page"><a href="#tools" data-welcome-target="matcher">Matcher</a><a href="#tools" data-welcome-target="directory">Directory</a><button type="button" data-go-page="stacks">Stacks</button><a href="#tools" data-welcome-target="how-it-works">How it works</a></nav>
               </header>
               <div class="standard-home-content">
@@ -217,7 +222,7 @@
                   <h1 id="standard-home-title">Scout.<br />Compare.<br /><em>Choose.</em></h1>
                   <p>Describe the work in front of you, inspect the tradeoffs that matter, and build a practical AI stack without the clutter.</p>
                   <div class="standard-home-actions"><a class="standard-home-primary" href="#tools" data-welcome-target="matcher">Scout your task</a><a class="standard-home-secondary" href="#tools" data-welcome-target="directory">Browse tools</a></div>
-                  <div class="standard-home-proof" aria-label="AI Scouter highlights"><span><strong>17</strong><small>tools in the catalog</small></span><span><strong>6</strong><small>fit dimensions</small></span><span><strong>1</strong><small>workspace to sync</small></span></div>
+                  <div class="standard-home-proof" aria-label="Raptolio highlights"><span><strong>17</strong><small>tools in the catalog</small></span><span><strong>6</strong><small>fit dimensions</small></span><span><strong>1</strong><small>workspace to sync</small></span></div>
                 </div>
                 <aside class="standard-launch-card" aria-labelledby="standard-launch-title">
                   <div class="standard-launch-topline"><span>START HERE</span><i><b></b>Matcher ready</i></div>
@@ -244,7 +249,7 @@
             </section>
             <section class="standard-home-spotlight" aria-labelledby="standard-spotlight-title">
               <div class="standard-ai-visual" aria-hidden="true"><i class="standard-ai-ring standard-ai-ring-one"></i><i class="standard-ai-ring standard-ai-ring-two"></i><i class="standard-ai-ring standard-ai-ring-three"></i><b>AI</b><span class="standard-ai-chip standard-ai-chip-one">Strongest fit</span><span class="standard-ai-chip standard-ai-chip-two">Tradeoffs clear</span><span class="standard-ai-chip standard-ai-chip-three">Official source</span></div>
-              <div class="standard-spotlight-copy"><span>THE AI SCOUTER METHOD</span><h2 id="standard-spotlight-title">Ask. Compare. Move forward.</h2><p>AI Scouter weighs the task, the output, your priorities, budget, and privacy needs. You get a recommendation you can inspect instead of a black-box answer.</p><a href="#tools" data-welcome-target="matcher">Try the matcher</a></div>
+              <div class="standard-spotlight-copy"><span>THE RAPTOLIO METHOD</span><h2 id="standard-spotlight-title">Ask. Compare. Move forward.</h2><p>Raptolio weighs the task, the output, your priorities, budget, and privacy needs. You get a recommendation you can inspect instead of a black-box answer.</p><a href="#tools" data-welcome-target="matcher">Try the matcher</a></div>
             </section>
           </section>
           <section class="split-workbench" id="split-workbench" aria-labelledby="split-title">
@@ -261,7 +266,7 @@
 
           <section class="matcher-card" id="matcher" aria-labelledby="matcher-title">
             <div class="matcher-heading">
-              <div><span class="section-kicker">AI SCOUTER</span><h2 id="matcher-title">What do you need help with?</h2><p>Describe the result you want. Specific tasks get sharper matches.</p></div>
+              <div><span class="section-kicker">RAPTOLIO</span><h2 id="matcher-title">What do you need help with?</h2><p>Describe the result you want. Specific tasks get sharper matches.</p></div>
               <span class="privacy-chip">◉ Runs locally</span>
             </div>
             <form id="matcher-form" novalidate>
@@ -314,7 +319,7 @@
           </section>
 
           <section class="app-page inner-page" data-page="workflows" aria-labelledby="workflows-title">
-            <div class="inner-hero"><span class="section-kicker">REPEATABLE PLAYBOOKS</span><h1 id="workflows-title">Turn a task into a workflow.</h1><p>Pick a proven sequence, then send its ready-made brief to the AI Scouter matcher.</p></div>
+            <div class="inner-hero"><span class="section-kicker">REPEATABLE PLAYBOOKS</span><h1 id="workflows-title">Turn a task into a workflow.</h1><p>Pick a proven sequence, then send its ready-made brief to the Raptolio matcher.</p></div>
             <div class="content-grid" id="workflow-grid"></div>
           </section>
 
@@ -340,7 +345,7 @@
                 <button class="advanced-generate" type="submit">Generate blueprint <span>→</span></button>
               </form>
               <section class="blueprint-panel" id="blueprint-panel" aria-live="polite">
-                <div class="blueprint-empty" id="blueprint-empty"><span>◈</span><h2>Your workflow will appear here</h2><p>Complete the brief and AI Scouter will assemble the steps, tools, handoffs, and safeguards.</p></div>
+                <div class="blueprint-empty" id="blueprint-empty"><span>◈</span><h2>Your workflow will appear here</h2><p>Complete the brief and Raptolio will assemble the steps, tools, handoffs, and safeguards.</p></div>
                 <div id="blueprint-output" hidden></div>
               </section>
             </div>
@@ -412,12 +417,13 @@
           </section>
 
           <section class="app-page inner-page settings-page" data-page="settings" aria-labelledby="settings-title">
-            <div class="inner-hero"><span class="section-kicker">PERSONALIZE AI SCOUTER</span><h1 id="settings-title">Settings.</h1><p data-sync-copy>Appearance preferences are saved in this browser and apply immediately across every page.</p></div>
+            <div class="inner-hero"><span class="section-kicker">PERSONALIZE RAPTOLIO</span><h1 id="settings-title">Settings.</h1><p data-sync-copy>Appearance preferences are saved in this browser and apply immediately across every page.</p></div>
             <div class="settings-layout">
               <div class="settings-list">
                 <section class="settings-card"><div class="settings-card-head"><div><span>APPEARANCE</span><h2>Light and dark mode</h2><p>System follows your browser or operating-system preference automatically.</p></div><div class="setting-actions"><strong id="appearance-status">Light</strong><button class="setting-reset" type="button" data-reset-setting="mode">Reset</button></div></div><div class="segmented-control" id="appearance-control" role="radiogroup" aria-label="Appearance mode"><label><input type="radio" name="appearance" value="system" /><span>◐ System</span></label><label><input type="radio" name="appearance" value="light" checked /><span>☼ Light</span></label><label><input type="radio" name="appearance" value="dark" /><span>☾ Dark</span></label></div></section>
                 <section class="settings-card"><div class="settings-card-head"><div><span>COLOR STYLE</span><h2>Choose a theme</h2><p>Each palette includes its own accessible accent-text pairing.</p></div><button class="setting-reset" type="button" data-reset-setting="palette">Reset</button></div><div class="theme-grid" id="theme-grid">
-                  <button type="button" class="theme-option selected" data-palette-option="default" aria-pressed="true"><i class="theme-preview theme-default"><b></b><em></em><span></span></i><strong>Default</strong><small>Clean indigo</small></button>
+                  <button type="button" class="theme-option selected" data-palette-option="raptolio" aria-pressed="true"><i class="theme-preview theme-raptolio"><b></b><em></em><span></span></i><strong>Raptolio</strong><small>Modern monochrome</small></button>
+                  <button type="button" class="theme-option" data-palette-option="default" aria-pressed="false"><i class="theme-preview theme-default"><b></b><em></em><span></span></i><strong>Classic</strong><small>Clean indigo</small></button>
                   <button type="button" class="theme-option" data-palette-option="navigator" aria-pressed="false"><i class="theme-preview theme-navigator"><b></b><em></em><span></span></i><strong>Fieldbook</strong><small>Editorial index</small></button>
                   <button type="button" class="theme-option" data-palette-option="deploy" aria-pressed="false"><i class="theme-preview theme-deploy"><b></b><em></em><span></span></i><strong>Deploy</strong><small>Midnight violet</small></button>
                   <button type="button" class="theme-option" data-palette-option="ocean" aria-pressed="false"><i class="theme-preview theme-ocean"><b></b><em></em><span></span></i><strong>Ocean</strong><small>Navy + aqua</small></button>
@@ -474,22 +480,22 @@
                 <section class="settings-card compact-setting" id="type-settings"><div><span>TYPOGRAPHY</span><h2>Bold interface text</h2><p>Use stronger headings and controls, or choose a quieter weight.</p></div><div class="setting-control-row"><label class="switch-control"><input id="bold-toggle" type="checkbox" /><span><i></i></span><b id="bold-label">Regular</b></label><button class="setting-reset" type="button" data-reset-setting="bold">Reset</button></div></section>
                 <button class="reset-settings" id="reset-settings" type="button">Reset appearance settings</button>
               </div>
-              <aside class="settings-preview" aria-label="Theme preview"><div class="preview-window"><div class="preview-top"><i></i><button id="signal-preview-control" type="button" aria-label="Unlock the Folio theme" aria-haspopup="dialog" aria-controls="folio-access-dialog"></button><i></i><span>AI Scouter</span></div><div class="preview-body"><small>LIVE PREVIEW</small><h2>Find the right AI. Move with confidence.</h2><p>Your appearance settings update this preview and the full interface instantly.</p><div class="preview-search"><button id="folio-search-backup" type="button" aria-label="Open protected Folio access" aria-haspopup="dialog" aria-controls="folio-access-dialog"><span aria-hidden="true">⌕</span></button><i aria-hidden="true"></i></div><div class="preview-cards"><article><i></i><b></b><span></span></article><article><i></i><b></b><span></span></article></div><button type="button" data-go-page="tools">Explore tools</button></div></div></aside>
+              <aside class="settings-preview" aria-label="Theme preview"><div class="preview-window"><div class="preview-top"><i></i><button id="signal-preview-control" type="button" aria-label="Unlock the Folio theme" aria-haspopup="dialog" aria-controls="folio-access-dialog"></button><i></i><span>Raptolio</span></div><div class="preview-body"><small>LIVE PREVIEW</small><h2>Find the right AI. Move with confidence.</h2><p>Your appearance settings update this preview and the full interface instantly.</p><div class="preview-search"><button id="folio-search-backup" type="button" aria-label="Open protected Folio access" aria-haspopup="dialog" aria-controls="folio-access-dialog"><span aria-hidden="true">⌕</span></button><i aria-hidden="true"></i></div><div class="preview-cards"><article><i></i><b></b><span></span></article><article><i></i><b></b><span></span></article></div><button type="button" data-go-page="tools">Explore tools</button></div></div></aside>
             </div>
           </section>
         </main>
 
-        <footer><div><strong>AI Scouter</strong><p>Find the right AI. Move with confidence.</p></div><small>Product capabilities and plans change quickly. Verify current features, pricing, and data policies before choosing or purchasing a tool.</small><a href="#home" data-page-link="home">Back home ↑</a><small class="folio-credit">Credits of the Folio theme go to Felix Koiviestoinen.</small></footer>
+        <footer><div><strong>Raptolio</strong><p>Find the right AI. Move with confidence.</p></div><small>Product capabilities and plans change quickly. Verify current features, pricing, and data policies before choosing or purchasing a tool.</small><a href="#home" data-page-link="home">Back home ↑</a><small class="folio-credit">Credits of the Folio theme go to Felix Koiviestoinen.</small></footer>
       </div>
     </div>
     <dialog class="tool-dialog" id="tool-dialog"><button class="dialog-close" id="dialog-close" type="button" aria-label="Close tool details">×</button><div id="dialog-content"></div></dialog>
     <dialog class="folio-access-dialog" id="folio-access-dialog" aria-labelledby="folio-access-title"><section class="folio-access-card"><button class="folio-access-close" id="folio-access-close" type="button" aria-label="Close Folio access">×</button><span>PROTECTED THEME</span><h2 id="folio-access-title">Unlock Folio.</h2><p>Enter the password to use the Folio theme for this browser session.</p><form class="folio-access-form" id="folio-access-form"><label for="folio-access-password">Password</label><input id="folio-access-password" type="password" autocomplete="off" spellcheck="false" placeholder="Enter Folio password" /><p id="folio-access-message" role="status" aria-live="polite"></p><div><button id="folio-access-cancel" type="button">Cancel</button><button type="submit">Unlock Folio</button></div></form></section></dialog>
-    <div class="account-menu" id="account-menu" hidden><div class="account-menu-identity"><span class="account-avatar" aria-hidden="true">S</span><span><b id="account-menu-name">AI Scouter user</b><small>Workspace synced</small></span></div><button id="account-settings-button" type="button">Account Settings</button><button id="account-logout-button" class="account-danger-link" type="button">Log out</button></div>
+    <div class="account-menu" id="account-menu" hidden><div class="account-menu-identity"><span class="account-avatar" aria-hidden="true">R</span><span><b id="account-menu-name">Raptolio user</b><small>Workspace synced</small></span></div><button id="account-settings-button" type="button">Account Settings</button><button id="account-logout-button" class="account-danger-link" type="button">Log out</button></div>
     <div class="account-modal" id="account-modal" hidden>
       <button class="account-backdrop" type="button" aria-label="Close account dialog"></button>
       <section class="account-card" role="dialog" aria-modal="true" aria-labelledby="account-title">
         <button class="account-close" type="button" aria-label="Close account dialog">×</button>
-        <div class="account-art" aria-hidden="true"><span>AI SCOUTER ACCOUNT</span><strong>One workspace.<br />Every device.</strong><p>Keep your tools, themes, and workflow blueprints with you.</p><i></i></div>
+        <div class="account-art" aria-hidden="true"><span>RAPTOLIO ACCOUNT</span><strong>One workspace.<br />Every device.</strong><p>Keep your tools, themes, and workflow blueprints with you.</p><i></i></div>
         <div class="account-panel">
           <div id="account-auth-view">
             <span class="account-eyebrow">YOUR WORKSPACE</span><h2 id="account-title">Welcome back.</h2><p id="account-copy">Sign in to sync your saved tools and appearance.</p>
@@ -504,9 +510,9 @@
             </form>
           </div>
           <div id="account-settings-view" hidden>
-            <span class="account-eyebrow">ACCOUNT SETTINGS</span><h2>Your profile.</h2><p>Choose how you appear in AI Scouter.</p>
+            <span class="account-eyebrow">ACCOUNT SETTINGS</span><h2>Your profile.</h2><p>Choose how you appear in Raptolio.</p>
             <form id="account-settings-form">
-              <div class="account-avatar-preview" id="account-avatar-preview"><span class="account-avatar account-avatar-large">S</span><div><b id="account-settings-username">username</b><small>Signed-in account</small></div></div>
+              <div class="account-avatar-preview" id="account-avatar-preview"><span class="account-avatar account-avatar-large">R</span><div><b id="account-settings-username">username</b><small>Signed-in account</small></div></div>
               <label>Display name<input id="account-settings-display-name" type="text" maxlength="40" autocomplete="name" /></label>
               <fieldset class="avatar-modes"><legend>Profile picture</legend><div><button type="button" data-avatar-mode="initials" class="active">Initials</button><button type="button" data-avatar-mode="emoji">Emoji</button><button type="button" data-avatar-mode="photo">Photo</button></div></fieldset>
               <div class="avatar-editor" data-avatar-panel="initials"><label>Initials<input id="account-avatar-initials" type="text" maxlength="2" /></label><label>Color<input id="account-avatar-color" type="color" value="#6677e8" /></label></div>
@@ -517,7 +523,7 @@
             </form>
           </div>
           <div id="account-delete-view" hidden>
-            <span class="account-eyebrow danger">DANGER ZONE</span><h2>Delete your account?</h2><p>This permanently removes your profile and synced AI Scouter data. Your current browser copy will remain available while signed out.</p>
+            <span class="account-eyebrow danger">DANGER ZONE</span><h2>Delete your account?</h2><p>This permanently removes your profile and synced Raptolio data. Your current browser copy will remain available while signed out.</p>
             <form id="account-delete-form"><label>Type DELETE<input id="account-delete-confirmation" type="text" autocomplete="off" spellcheck="false" placeholder="DELETE" required /></label><label>Current password<input id="account-delete-password" type="password" autocomplete="current-password" required /></label><p class="account-message" id="account-delete-message" role="status" aria-live="polite"></p><div class="account-form-actions"><button class="account-danger-button" type="submit">Permanently delete</button><button id="account-delete-cancel" type="button">Cancel</button></div></form>
           </div>
         </div>

@@ -7,7 +7,7 @@ if (!process.env.TEST_BASE_URL) {
   localServer = spawn(process.execPath, ["scripts/serve.mjs"], { cwd: new URL("../", import.meta.url), env: { ...process.env, PORT: String(testPort), HOST: "127.0.0.1" }, stdio: ["ignore", "pipe", "inherit"] });
   await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error("Local account server did not start.")), 10000);
-    localServer.stdout.on("data", (chunk) => { if (String(chunk).includes("AI Scouter is running")) { clearTimeout(timeout); resolve(); } });
+    localServer.stdout.on("data", (chunk) => { if (String(chunk).includes("Raptolio is running")) { clearTimeout(timeout); resolve(); } });
     localServer.once("exit", (code) => reject(new Error(`Local account server exited with ${code}.`)));
   });
   process.once("exit", () => localServer?.kill());

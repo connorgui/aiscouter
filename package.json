@@ -1,8 +1,8 @@
 {
-  "name": "ai-matchmaker",
+  "name": "raptolio",
   "version": "1.0.0",
   "private": true,
-  "description": "AI Scouter finds and compares the right AI tool for the task at hand.",
+  "description": "Raptolio finds and compares the right AI tool for the task at hand.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

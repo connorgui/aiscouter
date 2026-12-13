@@ -39,7 +39,7 @@ function paintAvatar(element, profileData = profile()) {
   if (profileData.avatarType === "photo" && String(profileData.avatarValue).startsWith("data:image/")) {
     const image = document.createElement("img"); image.src = profileData.avatarValue; image.alt = ""; element.append(image); return;
   }
-  element.textContent = profileData.avatarType === "emoji" ? profileData.avatarValue : (profileData.avatarValue || state.username?.slice(0, 2) || "S").toUpperCase();
+  element.textContent = profileData.avatarType === "emoji" ? profileData.avatarValue : (profileData.avatarValue || state.username?.slice(0, 2) || "R").toUpperCase();
 }
 
 function updateAccountUi() {
@@ -52,7 +52,7 @@ function updateAccountUi() {
     else if (copy.closest('[data-page="saved"]')) copy.textContent = state.signedIn ? "Your shortlist is synced to your signed-in account." : "Your shortlist stays in this browser and can be changed anytime.";
     else copy.textContent = state.signedIn ? "Appearance preferences sync to your signed-in account and apply immediately." : "Appearance preferences are saved in this browser and apply immediately across every page.";
   });
-  document.querySelector("#account-menu-name").textContent = data.displayName || state.username || "AI Scouter user";
+  document.querySelector("#account-menu-name").textContent = data.displayName || state.username || "Raptolio user";
   document.documentElement.dataset.account = state.signedIn ? "signed-in" : "signed-out";
   window.dispatchEvent(new CustomEvent("ai-scouter-auth-change", { detail: { ...state, profileData: data } }));
 }

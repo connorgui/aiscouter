@@ -160,4 +160,4 @@ server.on("error", (error) => {
   else console.error(error);
   process.exit(1);
 });
-server.listen(port, host, () => console.log(`AI Scouter is running at http://localhost:${port} (${store.persistent ? "PostgreSQL" : "temporary local accounts"})`));
+server.listen(port, host, () => console.log(`Raptolio is running at http://localhost:${port} (${store.persistent ? "PostgreSQL" : "temporary local accounts"})`));

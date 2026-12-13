@@ -376,7 +376,7 @@ let selectedRaptolioModelId = localStorage.getItem("raptolio-model") || "spark";
 let chatThinkEnabled = false;
 const folioVaultKey = "ai-scouter-folio-vault";
 let folioVaultUnlocked = sessionStorage.getItem(folioVaultKey) === "unlocked";
-const appearanceDefaults = { mode: "light", palette: "default", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2 };
+const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
 let appearancePreferences = { ...appearanceDefaults };
 const syncAccountData = () => window.AIScouterAuth?.syncAppData();
 const isFolioPalette = (palette) => palette === "folio";
@@ -385,6 +385,11 @@ const isLiquidPalette = (palette) => palette === "liquid";
 try {
   const storedPreferences = JSON.parse(localStorage.getItem("ai-scouter-preferences") || "{}");
   appearancePreferences = { ...appearanceDefaults, ...storedPreferences };
+  if (storedPreferences.brandVersion !== 1) {
+    if (!storedPreferences.palette || storedPreferences.palette === "default") appearancePreferences.palette = "raptolio";
+    appearancePreferences.brandVersion = 1;
+    localStorage.setItem("ai-scouter-preferences", JSON.stringify(appearancePreferences));
+  }
   if (String(appearancePreferences.folioLightBackground).toLowerCase() === "#fbfcf8") appearancePreferences.folioLightBackground = appearanceDefaults.folioLightBackground;
   if (appearancePreferences.palette === "folio-scouter") appearancePreferences.palette = "folio";
   if (!("layout" in storedPreferences)) appearancePreferences.layout = isFolioPalette(storedPreferences.palette) ? "split" : "catalog";
@@ -1424,7 +1429,7 @@ async function requestLocalRaptolio(message, ranked, options = {}) {
     role: item.role === "assistant" ? "assistant" : "user",
     content: String(item.content || "").slice(0, 1200)
   }));
-  const prompt = candidates.length ? `${message}\n\nAI Scouter catalog candidates:\n${JSON.stringify(candidates)}` : message;
+  const prompt = candidates.length ? `${message}\n\nRaptolio catalog candidates:\n${JSON.stringify(candidates)}` : message;
   const generation = localAIGenerationQueue.then(async () => {
     const engine = await ensureLocalAI(options.onProgress);
     options.onProgress?.("Generating a unique answer on this device…");
