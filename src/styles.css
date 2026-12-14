@@ -1836,7 +1836,7 @@ html,body{overflow-x:clip}
 @media(max-width:1350px) and (min-width:801px){.topbar-primary a[data-page-link="workflows"]{display:none}}
 @media(max-width:1180px) and (min-width:801px){.topbar-primary a[data-page-link="stacks"]{display:none}.topbar-menu{grid-template-columns:repeat(2,minmax(0,1fr));width:min(820px,calc(100vw - 28px))}}
 @media(max-width:1040px) and (min-width:801px){.topbar-primary a[data-page-link="compare"]{display:none}.topbar-primary a[data-dashboard-target="directory"]{display:none}.topbar-brand small{display:none}.dashboard-command-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:800px){.dashboard-actions{width:100%;min-width:0;flex-basis:auto}.dashboard-command-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.dashboard-header>div:first-child{flex-basis:auto}.dashboard-actions{width:100%;min-width:0;flex-basis:auto}.dashboard-command-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.dashboard-actions{grid-template-columns:1fr}.dashboard-actions .dashboard-primary{grid-column:auto}.dashboard-actions button{width:100%}.dashboard-command-bar{grid-template-columns:1fr}.dashboard-command-bar button{min-height:70px}}
 
 /* The product mark is the same at every branded touchpoint; theme colors may invert it. */
