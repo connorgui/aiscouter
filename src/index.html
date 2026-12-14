@@ -117,9 +117,9 @@
         root.style.colorScheme = effectiveMode;
       })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=20261213b" />
-    <script src="/app.js?v=20261213b" type="module"></script>
-    <script src="/auth.js?v=20261213b" type="module"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261213c" />
+    <script src="/app.js?v=20261213c" type="module"></script>
+    <script src="/auth.js?v=20261213c" type="module"></script>
     <title>Raptolio — Find the right AI for the job</title>
   </head>
   <body>
@@ -129,31 +129,22 @@
         <a class="brand topbar-brand" href="/home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
         <nav class="topbar-primary" aria-label="Primary navigation">
           <a href="/home" data-page-link="home">Home</a>
-          <a href="/tools" data-page-link="tools">AI Tools</a>
+          <a class="topbar-find" href="/tools" data-dashboard-target="matcher">Find AI</a>
+          <a href="/tools" data-dashboard-target="directory">Browse Tools</a>
           <a href="/chat" data-page-link="chat">AI Chat</a>
-          <a href="/stacks" data-page-link="stacks">Stacks</a>
           <a href="/compare" data-page-link="compare">Compare</a>
+          <a href="/stacks" data-page-link="stacks">Stacks</a>
+          <a href="/workflows" data-page-link="workflows">Workflows</a>
         </nav>
         <div class="topbar-actions">
           <details class="topbar-more">
-            <summary>More</summary>
+            <summary>All <span aria-hidden="true">⌄</span></summary>
             <div class="topbar-menu">
-              <span>Discover</span>
-              <a href="/home" data-page-link="home">Home</a>
-              <a href="/tools" data-page-link="tools">AI Tools</a>
-              <a href="/chat" data-page-link="chat">AI Chat</a>
-              <a href="/stacks" data-page-link="stacks">Stacks</a>
-              <a href="/compare" data-page-link="compare">Compare</a>
-              <span>Build</span>
-              <a href="/workflows" data-page-link="workflows">Workflows</a>
-              <a href="/advanced" data-page-link="advanced">Advanced</a>
-              <a href="/use-cases" data-page-link="use-cases">Use cases</a>
-              <a href="/skills" data-page-link="skills">AI skills</a>
-              <span>Library &amp; learn</span>
-              <a href="/saved" data-page-link="saved">Saved <b class="topbar-saved-count">0</b></a>
-              <a href="/updates" data-page-link="updates">AI updates</a>
-              <a href="/resources" data-page-link="resources">Resources</a>
-              <a href="/settings" data-page-link="settings">Settings</a>
+              <header><div><small>RAPTOLIO DIRECTORY</small><strong>Everything in one place</strong></div><p>Find an AI, compare your options, build a workflow, or return to saved research.</p></header>
+              <section><span>Discover</span><a href="/home" data-page-link="home"><b>Home</b><small>Your workspace dashboard</small></a><a href="/tools" data-dashboard-target="matcher"><b>Find AI</b><small>Match a tool to your task</small></a><a href="/tools" data-dashboard-target="directory"><b>Browse Tools</b><small>Search the full catalog</small></a><a href="/chat" data-page-link="chat"><b>AI Chat</b><small>Ask Raptolio directly</small></a></section>
+              <section><span>Plan &amp; build</span><a href="/stacks" data-page-link="stacks"><b>AI Stacks</b><small>Combine focused tools</small></a><a href="/compare" data-page-link="compare"><b>Compare</b><small>Review tradeoffs side by side</small></a><a href="/workflows" data-page-link="workflows"><b>Workflows</b><small>Use repeatable playbooks</small></a><a href="/use-cases" data-page-link="use-cases"><b>Use Cases</b><small>Start from a practical goal</small></a></section>
+              <section><span>Your workspace</span><a href="/saved" data-page-link="saved"><b>Saved <i class="topbar-saved-count">0</i></b><small>Your shortlisted tools</small></a><a href="/skills" data-page-link="skills"><b>AI Skills</b><small>Build better working habits</small></a><a href="/advanced" data-page-link="advanced"><b>Advanced</b><small>Explore the Raptolio Lab</small></a></section>
+              <section><span>Learn &amp; manage</span><a href="/updates" data-page-link="updates"><b>AI Updates</b><small>See what changed</small></a><a href="/resources" data-page-link="resources"><b>Resources</b><small>Guides and terminology</small></a><a href="/settings" data-page-link="settings"><b>Settings</b><small>Appearance and navigation</small></a></section>
             </div>
           </details>
           <a class="topbar-saved" href="/saved" data-page-link="saved" aria-label="Open saved tools">♡ <span>Saved</span></a>
@@ -202,12 +193,13 @@
           <div class="app-page active" data-page="home">
             <div id="home-welcome-host"></div>
             <section class="home-dashboard" id="home-dashboard" aria-labelledby="home-dashboard-title">
-              <header class="dashboard-header"><div><span class="section-kicker">YOUR AI WORKSPACE</span><h1 id="home-dashboard-title">Choose the next move with clarity.</h1><p>Start a task, revisit saved tools, or continue building a workflow from one focused dashboard.</p></div><button class="dashboard-primary" type="button" data-dashboard-target="matcher">Scout a task</button></header>
+              <header class="dashboard-header"><div><span class="section-kicker">YOUR AI WORKSPACE</span><h1 id="home-dashboard-title">Choose the next move with clarity.</h1><p>Start a task, revisit saved tools, or continue building a workflow from one focused dashboard.</p></div><div class="dashboard-actions"><button class="dashboard-primary" type="button" data-dashboard-target="matcher">Find AI</button><button class="dashboard-secondary" type="button" data-go-page="chat">Ask Raptolio</button><button class="dashboard-secondary" type="button" data-dashboard-target="directory">Browse tools</button></div></header>
               <div class="dashboard-metrics" aria-label="Workspace overview"><article><span>CATALOG</span><strong>17</strong><small>evaluated AI tools</small></article><article><span>SAVED</span><strong id="dashboard-saved-count">0</strong><small>tools in your shortlist</small></article><article><span>METHOD</span><strong>6</strong><small>fit dimensions</small></article><article><span>STATUS</span><strong>Ready</strong><small>local matcher available</small></article></div>
+              <section class="dashboard-command-bar" aria-label="Popular actions"><button type="button" data-dashboard-target="matcher"><i>✦</i><span><b>Find the right AI</b><small>Describe a task and get ranked matches</small></span></button><button type="button" data-go-page="chat"><i>◉</i><span><b>Start AI Chat</b><small>Ask a question with a Raptolio model</small></span></button><button type="button" data-go-page="compare"><i>⇄</i><span><b>Compare tools</b><small>Inspect strengths and tradeoffs</small></span></button><button type="button" data-go-page="stacks"><i>▱</i><span><b>Build an AI stack</b><small>Combine tools into one workflow</small></span></button></section>
               <div class="dashboard-grid">
-                <section class="dashboard-panel dashboard-start"><div class="dashboard-panel-head"><div><span>QUICK START</span><h2>What are you working on?</h2></div><button type="button" data-go-page="use-cases">All use cases</button></div><div class="dashboard-task-grid"><button type="button" data-use-task="Research current competitors and create a cited market brief with risks and recommendations."><i>01</i><b>Research a decision</b><span>Current sources, comparison, and a clear recommendation.</span></button><button type="button" data-use-task="Build and debug a responsive website from my design brief, then test the result."><i>02</i><b>Build software</b><span>Plan, implement, test, and review a practical build.</span></button><button type="button" data-use-task="Turn my notes into a polished article while preserving my tone and intended audience."><i>03</i><b>Create content</b><span>Move from rough context to a polished final deliverable.</span></button></div></section>
+                <section class="dashboard-panel dashboard-start"><div class="dashboard-panel-head"><div><span>QUICK START</span><h2>What are you working on?</h2></div><button type="button" data-go-page="use-cases">All use cases</button></div><div class="dashboard-task-grid"><button type="button" data-use-task="Research current competitors and create a cited market brief with risks and recommendations."><i>⌕</i><b>Research a decision</b><span>Current sources, comparison, and a clear recommendation.</span></button><button type="button" data-use-task="Build and debug a responsive website from my design brief, then test the result."><i>⌘</i><b>Build software</b><span>Plan, implement, test, and review a practical build.</span></button><button type="button" data-use-task="Turn my notes into a polished article while preserving my tone and intended audience."><i>✦</i><b>Create content</b><span>Move from rough context to a polished final deliverable.</span></button><button type="button" data-use-task="Compare several AI products for my team, including cost, privacy, strengths, and implementation risks."><i>⇄</i><b>Choose for a team</b><span>Compare cost, privacy, adoption effort, and long-term fit.</span></button></div></section>
                 <section class="dashboard-panel dashboard-saved"><div class="dashboard-panel-head"><div><span>YOUR SHORTLIST</span><h2>Saved tools</h2></div><button type="button" data-go-page="saved">View all</button></div><div class="dashboard-saved-list" id="dashboard-saved-tools"></div></section>
-                <section class="dashboard-panel dashboard-map"><div class="dashboard-panel-head"><div><span>EXPLORE</span><h2>Navigate the catalog</h2></div></div><div class="dashboard-map-grid"><button type="button" data-dashboard-target="directory"><b>Browse tools</b><span>Search the full directory.</span></button><button type="button" data-go-page="stacks"><b>AI stacks</b><span>Combine focused tools.</span></button><button type="button" data-go-page="compare"><b>Compare</b><span>Inspect tradeoffs side by side.</span></button><button type="button" data-go-page="workflows"><b>Workflows</b><span>Use repeatable playbooks.</span></button></div></section>
+                <section class="dashboard-panel dashboard-map"><div class="dashboard-panel-head"><div><span>EXPLORE</span><h2>Navigate Raptolio</h2></div></div><div class="dashboard-map-grid"><button type="button" data-dashboard-target="directory"><b>Browse tools</b><span>Search the full directory.</span></button><button type="button" data-go-page="chat"><b>AI Chat</b><span>Ask Raptolio directly.</span></button><button type="button" data-go-page="stacks"><b>AI stacks</b><span>Combine focused tools.</span></button><button type="button" data-go-page="compare"><b>Compare</b><span>Inspect tradeoffs side by side.</span></button><button type="button" data-go-page="workflows"><b>Workflows</b><span>Use repeatable playbooks.</span></button><button type="button" data-go-page="use-cases"><b>Use cases</b><span>Start from a practical goal.</span></button></div></section>
               </div>
             </section>
           </div>
