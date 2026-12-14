@@ -1839,6 +1839,11 @@ html,body{overflow-x:clip}
 @media(max-width:800px){.dashboard-header>div:first-child{flex-basis:auto}.dashboard-actions{width:100%;min-width:0;flex-basis:auto}.dashboard-command-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.dashboard-actions{grid-template-columns:1fr}.dashboard-actions .dashboard-primary{grid-column:auto}.dashboard-actions button{width:100%}.dashboard-command-bar{grid-template-columns:1fr}.dashboard-command-bar button{min-height:70px}}
 
+@media(min-width:801px){
+  :root[data-navigation="side"]{--docked-sidebar-width:270px;--floating-sidebar-width:270px}
+  :root[data-navigation="side"][data-palette="navigator"]{--docked-sidebar-width:292px;--floating-sidebar-width:280px}
+}
+
 /* The product mark is the same at every branded touchpoint; theme colors may invert it. */
 .brand-mark,.standard-home-mark{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;transform:none!important}
 .standard-home-mark{flex-basis:46px!important;width:46px!important;height:46px!important}
