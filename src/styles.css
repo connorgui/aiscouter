@@ -1844,6 +1844,76 @@ html,body{overflow-x:clip}
   :root[data-navigation="side"][data-palette="navigator"]{--docked-sidebar-width:292px;--floating-sidebar-width:280px}
 }
 
+/* Stable category navigation: one compact panel opens without changing header geometry. */
+.topbar-category-nav{position:relative;gap:5px;overflow:visible}
+.topbar-category{position:relative;min-width:0}
+.topbar-category>button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 14px;border:1px solid transparent;border-radius:var(--radius-detail);background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:.875rem;font-weight:650;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.topbar-category>button span{font-size:.7rem;transition:transform .18s ease}
+.topbar-category:is(:hover,:focus-within)>button,.topbar-category.active>button{border-color:var(--line);background:var(--surface-soft);color:var(--ink)}
+.topbar-category:is(:hover,:focus-within)>button span{transform:rotate(180deg)}
+.topbar-category::after{content:"";position:absolute;top:100%;left:0;width:100%;height:12px}
+.topbar-category-panel{position:absolute;top:calc(100% + 10px);left:0;z-index:80;display:grid;grid-template-columns:repeat(2,minmax(190px,1fr));gap:6px;width:min(560px,calc(100vw - 36px));max-height:min(360px,calc(50vh - 16px));padding:14px;overflow:auto;border:1px solid var(--line-strong);border-radius:var(--radius-component);background:color-mix(in srgb,var(--surface) 97%,transparent);box-shadow:0 24px 70px color-mix(in srgb,var(--ink) 16%,transparent);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.985);transform-origin:top left;transition:opacity .14s ease,transform .14s ease,visibility 0s linear .16s;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.topbar-category:is(:hover,:focus-within)>.topbar-category-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition-delay:0s}
+.topbar-category-panel>header{grid-column:1/-1;display:grid;gap:4px;padding:4px 6px 12px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.topbar-category-panel>header span{color:var(--primary);font-size:.7rem;font-weight:700;letter-spacing:.12em}
+.topbar-category-panel>header strong{font-size:1.05rem;letter-spacing:-.025em}
+.topbar-category:nth-last-child(-n+2)>.topbar-category-panel{right:0;left:auto;transform-origin:top right}
+.topbar-category-panel>a{display:grid!important;justify-content:stretch!important;gap:3px;min-height:68px!important;padding:11px 12px!important;border:1px solid transparent!important;border-radius:var(--radius-detail)!important;background:transparent!important;color:var(--text)!important;text-decoration:none;text-align:left;white-space:normal!important}
+.topbar-category-panel>a:hover,.topbar-category-panel>a:focus-visible,.topbar-category-panel>a.active{border-color:var(--line)!important;background:var(--surface-soft)!important;color:var(--ink)!important}
+.topbar-category-panel>a b{font-size:.875rem}.topbar-category-panel>a small{color:var(--muted);font-size:.76rem;line-height:1.35}
+
+/* The default workspace breathes: structure comes from spacing and rules, not nested cards. */
+:root[data-palette="raptolio"] .home-dashboard{padding-top:clamp(36px,5vw,72px)}
+:root[data-palette="raptolio"] .dashboard-header{align-items:center;margin:0;padding:12px 0 48px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+:root[data-palette="raptolio"] .dashboard-header h1{font-size:clamp(3rem,6vw,6.3rem)}
+:root[data-palette="raptolio"] .dashboard-header p{font-size:1rem}
+:root[data-palette="raptolio"] .dashboard-metrics{margin:0;overflow:visible;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+:root[data-palette="raptolio"] .dashboard-metrics article{padding:25px 24px;background:transparent}
+:root[data-palette="raptolio"] .dashboard-metrics span,:root[data-palette="raptolio"] .dashboard-panel-head span{font-size:.7rem}
+:root[data-palette="raptolio"] .dashboard-metrics small{font-size:.76rem}
+:root[data-palette="raptolio"] .dashboard-command-bar{gap:0;margin:0;border-bottom:1px solid var(--line)}
+:root[data-palette="raptolio"] .dashboard-command-bar button{min-height:100px;padding:22px;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+:root[data-palette="raptolio"] .dashboard-command-bar button:last-child{border-right:0}
+:root[data-palette="raptolio"] .dashboard-command-bar button:hover,:root[data-palette="raptolio"] .dashboard-command-bar button:focus-visible{transform:none;background:var(--surface-soft)}
+:root[data-palette="raptolio"] .dashboard-command-bar b{font-size:.875rem}:root[data-palette="raptolio"] .dashboard-command-bar small{font-size:.76rem}
+:root[data-palette="raptolio"] .dashboard-grid{gap:0}
+:root[data-palette="raptolio"] .dashboard-panel{padding:40px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+:root[data-palette="raptolio"] .dashboard-start{padding-right:38px}
+:root[data-palette="raptolio"] :is(.dashboard-saved,.dashboard-map){padding-left:38px;border-left:1px solid var(--line)}
+:root[data-palette="raptolio"] .dashboard-panel-head h2{font-size:1.55rem}
+:root[data-palette="raptolio"] .dashboard-task-grid{gap:0}
+:root[data-palette="raptolio"] .dashboard-task-grid>button{min-height:108px;padding:18px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+:root[data-palette="raptolio"] .dashboard-task-grid>button:last-child{border-bottom:1px solid var(--line)}
+:root[data-palette="raptolio"] .dashboard-task-grid>button:hover,:root[data-palette="raptolio"] .dashboard-task-grid>button:focus-visible{transform:none;background:var(--surface-soft)}
+:root[data-palette="raptolio"] .dashboard-task-grid b{font-size:.875rem}:root[data-palette="raptolio"] .dashboard-task-grid span{font-size:.76rem}
+:root[data-palette="raptolio"] .dashboard-saved-item{border-width:0 0 1px;border-radius:0;background:transparent}
+
+/* Remove the stray white slab around matching controls while keeping the search itself clear. */
+:root[data-palette="raptolio"] .app-page[data-page="tools"] .matcher-card{border:0;background:transparent;box-shadow:none}
+:root[data-palette="raptolio"] .app-page[data-page="tools"] .task-composer{background:var(--canvas);box-shadow:none}
+:root[data-palette="raptolio"] .app-page[data-page="tools"] .raptolio-model-bar{margin:18px 0 4px;padding:18px 0;border-width:1px 0;border-radius:0;background:transparent;box-shadow:none}
+:root[data-palette="raptolio"] .app-page[data-page="tools"] :is(.match-modes,.category-field){background:transparent}
+
+@media(max-width:1160px) and (min-width:801px){
+  .topbar-category>button{padding-inline:10px}.topbar-category-panel{width:min(520px,calc(100vw - 28px))}.topbar-brand small{display:none}
+}
+@media(max-width:960px) and (min-width:801px){
+  .topbar-category>button{font-size:.8rem;padding-inline:8px}.topbar-saved span,.account-topbar>span:last-child{display:none}.account-topbar{width:46px;padding:5px}
+}
+@media(max-width:1000px){
+  :root[data-palette="raptolio"] .dashboard-start{padding-right:0}
+  :root[data-palette="raptolio"] :is(.dashboard-saved,.dashboard-map){padding-left:0;border-left:0}
+}
+@media(max-width:700px){
+  :root[data-palette="raptolio"] .home-dashboard{padding-top:30px}
+  :root[data-palette="raptolio"] .dashboard-header{padding-bottom:34px}
+  :root[data-palette="raptolio"] .dashboard-header h1{font-size:clamp(2.75rem,14vw,4.4rem)}
+  :root[data-palette="raptolio"] .dashboard-metrics article{padding-inline:0}
+  :root[data-palette="raptolio"] .dashboard-command-bar button{border-right:0;border-bottom:1px solid var(--line);padding-inline:0}
+  :root[data-palette="raptolio"] .dashboard-command-bar button:last-child{border-bottom:0}
+  :root[data-palette="raptolio"] .dashboard-panel{padding:34px 0}
+}
+
 /* The product mark is the same at every branded touchpoint; theme colors may invert it. */
 .brand-mark,.standard-home-mark{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;transform:none!important}
 .standard-home-mark{flex-basis:46px!important;width:46px!important;height:46px!important}

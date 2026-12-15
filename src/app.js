@@ -1034,6 +1034,10 @@ function showPage(pageName, updateUrl = true) {
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
+  document.querySelectorAll("[data-page-group]").forEach((group) => {
+    const active = group.dataset.pageGroup.split(/\s+/).includes(validPage);
+    group.classList.toggle("active", active);
+  });
   document.querySelectorAll(".topbar-more").forEach((menu) => { menu.open = false; });
   if (updateUrl && location.pathname !== pagePath(validPage)) history.pushState({ page: validPage }, "", pagePath(validPage));
   else if (location.hash && document.querySelector(`[data-page="${location.hash.slice(1)}"]`)) history.replaceState({ page: validPage }, "", pagePath(validPage));
