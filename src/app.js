@@ -1689,6 +1689,17 @@ comparePicker.addEventListener("click", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const categoryButton = event.target.closest(".topbar-category > button");
+  if (categoryButton) {
+    categoryButton.closest(".topbar-category")?.classList.remove("is-selection-closed");
+    return;
+  }
+  const categoryLink = event.target.closest(".topbar-category-panel a");
+  if (categoryLink) {
+    const category = categoryLink.closest(".topbar-category");
+    category?.classList.add("is-selection-closed");
+    category?.addEventListener("pointerleave", () => category.classList.remove("is-selection-closed"), { once: true });
+  }
   const modelButton = event.target.closest("[data-select-model]");
   if (modelButton) {
     selectRaptolioModel(modelButton.dataset.selectModel);
