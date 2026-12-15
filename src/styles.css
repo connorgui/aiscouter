@@ -1845,6 +1845,7 @@ html,body{overflow-x:clip}
 }
 
 /* Stable category navigation: one compact panel opens without changing header geometry. */
+.choice-grid label{position:relative}
 .topbar-category-nav{position:relative;gap:5px;overflow:visible}
 .topbar-category{position:relative;min-width:0}
 .topbar-category>button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 14px;border:1px solid transparent;border-radius:var(--radius-detail);background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:.875rem;font-weight:650;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}
