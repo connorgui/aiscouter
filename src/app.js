@@ -1038,6 +1038,7 @@ function showPage(pageName, updateUrl = true) {
     const active = group.dataset.pageGroup.split(/\s+/).includes(validPage);
     group.classList.toggle("active", active);
   });
+  if (document.activeElement?.closest?.(".topbar-category")) document.activeElement.blur();
   document.querySelectorAll(".topbar-more").forEach((menu) => { menu.open = false; });
   if (updateUrl && location.pathname !== pagePath(validPage)) history.pushState({ page: validPage }, "", pagePath(validPage));
   else if (location.hash && document.querySelector(`[data-page="${location.hash.slice(1)}"]`)) history.replaceState({ page: validPage }, "", pagePath(validPage));
