@@ -1864,10 +1864,10 @@ html,body{overflow-x:clip}
 
 /* The default workspace breathes: structure comes from spacing and rules, not nested cards. */
 :root[data-palette="raptolio"] .home-dashboard{padding-top:clamp(36px,5vw,72px)}
-:root[data-palette="raptolio"] .dashboard-header{align-items:center;margin:0;padding:12px 0 48px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+:root[data-palette="raptolio"] body .dashboard-header{align-items:center;margin:0;padding:12px 0 48px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;overflow:visible}
 :root[data-palette="raptolio"] .dashboard-header h1{font-size:clamp(3rem,6vw,6.3rem)}
 :root[data-palette="raptolio"] .dashboard-header p{font-size:1rem}
-:root[data-palette="raptolio"] .dashboard-metrics{margin:0;overflow:visible;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+:root[data-palette="raptolio"] body .dashboard-metrics{margin:0;overflow:visible;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
 :root[data-palette="raptolio"] .dashboard-metrics article{padding:25px 24px;background:transparent}
 :root[data-palette="raptolio"] .dashboard-metrics span,:root[data-palette="raptolio"] .dashboard-panel-head span{font-size:.7rem}
 :root[data-palette="raptolio"] .dashboard-metrics small{font-size:.76rem}
@@ -1877,7 +1877,7 @@ html,body{overflow-x:clip}
 :root[data-palette="raptolio"] .dashboard-command-bar button:hover,:root[data-palette="raptolio"] .dashboard-command-bar button:focus-visible{transform:none;background:var(--surface-soft)}
 :root[data-palette="raptolio"] .dashboard-command-bar b{font-size:.875rem}:root[data-palette="raptolio"] .dashboard-command-bar small{font-size:.76rem}
 :root[data-palette="raptolio"] .dashboard-grid{gap:0}
-:root[data-palette="raptolio"] .dashboard-panel{padding:40px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+:root[data-palette="raptolio"] body .dashboard-panel{padding:40px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;overflow:visible}
 :root[data-palette="raptolio"] .dashboard-start{padding-right:38px}
 :root[data-palette="raptolio"] :is(.dashboard-saved,.dashboard-map){padding-left:38px;border-left:1px solid var(--line)}
 :root[data-palette="raptolio"] .dashboard-panel-head h2{font-size:1.55rem}
@@ -1906,12 +1906,12 @@ html,body{overflow-x:clip}
 }
 @media(max-width:700px){
   :root[data-palette="raptolio"] .home-dashboard{padding-top:30px}
-  :root[data-palette="raptolio"] .dashboard-header{padding-bottom:34px}
+  :root[data-palette="raptolio"] body .dashboard-header{padding-bottom:34px}
   :root[data-palette="raptolio"] .dashboard-header h1{font-size:clamp(2.75rem,14vw,4.4rem)}
   :root[data-palette="raptolio"] .dashboard-metrics article{padding-inline:0}
   :root[data-palette="raptolio"] .dashboard-command-bar button{border-right:0;border-bottom:1px solid var(--line);padding-inline:0}
   :root[data-palette="raptolio"] .dashboard-command-bar button:last-child{border-bottom:0}
-  :root[data-palette="raptolio"] .dashboard-panel{padding:34px 0}
+  :root[data-palette="raptolio"] body .dashboard-panel{padding:34px 0}
 }
 
 /* The product mark is the same at every branded touchpoint; theme colors may invert it. */
