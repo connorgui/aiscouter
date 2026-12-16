@@ -345,6 +345,9 @@ const folioAccessClose = document.querySelector("#folio-access-close");
 const folioAccessCancel = document.querySelector("#folio-access-cancel");
 const homeWelcomeHost = document.querySelector("#home-welcome-host");
 const standardHome = document.querySelector("#standard-home");
+const topbarCategoryNav = document.querySelector(".topbar-category-nav");
+const topbarCategories = [...document.querySelectorAll(".topbar-category")];
+const topbarUtility = document.querySelector("#topbar-utility");
 const dashboardSavedCount = document.querySelector("#dashboard-saved-count");
 const dashboardSavedTools = document.querySelector("#dashboard-saved-tools");
 const atlasVisibleCount = document.querySelector("#atlas-visible-count");
@@ -1012,6 +1015,20 @@ function openToolArea(targetId) {
   window.setTimeout(() => document.querySelector(`#${targetId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
 }
 
+function closeTopbarCategories(except = null) {
+  topbarCategories.forEach((category) => {
+    const open = category === except;
+    category.classList.toggle("is-open", open);
+    category.querySelector(":scope > button")?.setAttribute("aria-expanded", String(open));
+  });
+}
+
+function openTopbarCategory(category) {
+  if (!category) return;
+  closeTopbarCategories(category);
+  if (topbarUtility) topbarUtility.open = false;
+}
+
 function pageFromLocation() {
   const legacyHash = location.hash.replace(/^#/, "");
   if (legacyHash && document.querySelector(`[data-page="${legacyHash}"]`)) return legacyHash;
@@ -1036,10 +1053,12 @@ function showPage(pageName, updateUrl = true) {
   });
   document.querySelectorAll("[data-page-group]").forEach((group) => {
     const active = group.dataset.pageGroup.split(/\s+/).includes(validPage);
-    group.classList.toggle("active", active);
+    group.classList.toggle("contains-current-page", active);
   });
+  closeTopbarCategories();
   if (document.activeElement?.closest?.(".topbar-category")) document.activeElement.blur();
   document.querySelectorAll(".topbar-more").forEach((menu) => { menu.open = false; });
+  if (topbarUtility) topbarUtility.open = false;
   if (updateUrl && location.pathname !== pagePath(validPage)) history.pushState({ page: validPage }, "", pagePath(validPage));
   else if (location.hash && document.querySelector(`[data-page="${location.hash.slice(1)}"]`)) history.replaceState({ page: validPage }, "", pagePath(validPage));
   closeNavigation();
@@ -1688,18 +1707,27 @@ comparePicker.addEventListener("click", (event) => {
   renderCompare();
 });
 
+topbarCategoryNav?.addEventListener("pointerover", (event) => {
+  const category = event.target.closest(".topbar-category");
+  if (category) openTopbarCategory(category);
+});
+topbarCategoryNav?.addEventListener("pointerleave", () => closeTopbarCategories());
+topbarCategoryNav?.addEventListener("focusin", (event) => openTopbarCategory(event.target.closest(".topbar-category")));
+topbarCategoryNav?.addEventListener("focusout", (event) => {
+  if (!topbarCategoryNav.contains(event.relatedTarget)) closeTopbarCategories();
+});
+
 document.addEventListener("click", (event) => {
   const categoryButton = event.target.closest(".topbar-category > button");
   if (categoryButton) {
-    categoryButton.closest(".topbar-category")?.classList.remove("is-selection-closed");
+    const category = categoryButton.closest(".topbar-category");
+    openTopbarCategory(category);
     return;
   }
   const categoryLink = event.target.closest(".topbar-category-panel a");
-  if (categoryLink) {
-    const category = categoryLink.closest(".topbar-category");
-    category?.classList.add("is-selection-closed");
-    category?.addEventListener("pointerleave", () => category.classList.remove("is-selection-closed"), { once: true });
-  }
+  if (categoryLink) closeTopbarCategories();
+  if (!event.target.closest(".topbar-category-nav") && !event.target.closest(".topbar-utility")) closeTopbarCategories();
+  if (topbarUtility && !event.target.closest(".topbar-utility")) topbarUtility.open = false;
   const modelButton = event.target.closest("[data-select-model]");
   if (modelButton) {
     selectRaptolioModel(modelButton.dataset.selectModel);

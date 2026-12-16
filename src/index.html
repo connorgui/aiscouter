@@ -117,9 +117,9 @@
         root.style.colorScheme = effectiveMode;
       })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=20261214f" />
-    <script src="/app.js?v=20261214f" type="module"></script>
-    <script src="/auth.js?v=20261214f" type="module"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261215a" />
+    <script src="/app.js?v=20261215a" type="module"></script>
+    <script src="/auth.js?v=20261215a" type="module"></script>
     <title>Raptolio — Find the right AI for the job</title>
   </head>
   <body>
@@ -129,7 +129,7 @@
         <a class="brand topbar-brand" href="/home" data-page-link="home" aria-label="Raptolio home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Raptolio<span class="folio-brand-dot" aria-hidden="true"></span></strong><small>Find the right AI. Move with confidence.</small></span></a>
         <nav class="topbar-primary topbar-category-nav" aria-label="Primary navigation">
           <div class="topbar-category" data-page-group="home tools chat">
-            <button type="button" aria-haspopup="true">Discover <span aria-hidden="true">⌄</span></button>
+            <button type="button" aria-haspopup="true" aria-expanded="false">Discover <span aria-hidden="true">⌄</span></button>
             <div class="topbar-category-panel">
               <header><span>DISCOVER</span><strong>Find the right starting point.</strong></header>
               <a href="/home" data-page-link="home"><b>Home</b><small>Open your workspace dashboard</small></a>
@@ -139,7 +139,7 @@
             </div>
           </div>
           <div class="topbar-category" data-page-group="stacks compare workflows use-cases">
-            <button type="button" aria-haspopup="true">Build <span aria-hidden="true">⌄</span></button>
+            <button type="button" aria-haspopup="true" aria-expanded="false">Build <span aria-hidden="true">⌄</span></button>
             <div class="topbar-category-panel">
               <header><span>BUILD</span><strong>Turn a goal into a workflow.</strong></header>
               <a href="/stacks" data-page-link="stacks"><b>AI stacks</b><small>Combine focused tools</small></a>
@@ -149,7 +149,7 @@
             </div>
           </div>
           <div class="topbar-category" data-page-group="saved skills advanced settings">
-            <button type="button" aria-haspopup="true">Workspace <span aria-hidden="true">⌄</span></button>
+            <button type="button" aria-haspopup="true" aria-expanded="false">Workspace <span aria-hidden="true">⌄</span></button>
             <div class="topbar-category-panel">
               <header><span>WORKSPACE</span><strong>Keep your research organized.</strong></header>
               <a href="/saved" data-page-link="saved"><b>Saved</b><small>Return to your shortlist</small></a>
@@ -159,7 +159,7 @@
             </div>
           </div>
           <div class="topbar-category" data-page-group="updates resources">
-            <button type="button" aria-haspopup="true">Learn <span aria-hidden="true">⌄</span></button>
+            <button type="button" aria-haspopup="true" aria-expanded="false">Learn <span aria-hidden="true">⌄</span></button>
             <div class="topbar-category-panel">
               <header><span>LEARN</span><strong>Understand what works and why.</strong></header>
               <a href="/updates" data-page-link="updates"><b>AI updates</b><small>See what changed</small></a>
@@ -170,7 +170,13 @@
           </div>
         </nav>
         <div class="topbar-actions">
-          <a class="topbar-saved" href="/saved" data-page-link="saved" aria-label="Open saved tools">♡ <span>Saved</span></a>
+          <details class="topbar-utility" id="topbar-utility">
+            <summary aria-label="Open more options"><span aria-hidden="true">•••</span></summary>
+            <div class="topbar-utility-menu" role="menu">
+              <a href="/saved" data-page-link="saved" role="menuitem"><i aria-hidden="true">♡</i><span><b>Saved</b><small>Your shortlisted tools</small></span></a>
+              <a href="/settings" data-page-link="settings" role="menuitem"><i aria-hidden="true">⚙</i><span><b>Settings</b><small>Appearance and layout</small></span></a>
+            </div>
+          </details>
           <button class="account-trigger account-topbar" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your tools</small></span></button>
         </div>
       </header>
@@ -216,7 +222,7 @@
           <div class="app-page active" data-page="home">
             <div id="home-welcome-host"></div>
             <section class="home-dashboard" id="home-dashboard" aria-labelledby="home-dashboard-title">
-              <header class="dashboard-header"><div><span class="section-kicker">YOUR AI WORKSPACE</span><h1 id="home-dashboard-title">Choose the next move with clarity.</h1><p>Start a task, revisit saved tools, or continue building a workflow from one focused dashboard.</p></div><div class="dashboard-actions"><button class="dashboard-primary" type="button" data-dashboard-target="matcher">Find AI</button><button class="dashboard-secondary" type="button" data-go-page="chat">Ask Raptolio</button><button class="dashboard-secondary" type="button" data-dashboard-target="directory">Browse tools</button></div></header>
+              <header class="dashboard-header"><div><span class="section-kicker">YOUR AI WORKSPACE</span><h1 id="home-dashboard-title">Choose the next move with clarity.</h1><p>Start a task, revisit saved tools, or continue building a workflow from one focused dashboard.</p><div class="dashboard-route"><span><i></i>Describe the outcome</span><b></b><span><i></i>Compare the fit</span><b></b><span><i></i>Build the workflow</span></div></div><aside class="dashboard-briefing" aria-label="Matcher readiness"><header><span>LIVE MATCHER</span><b><i></i>Ready</b></header><div class="dashboard-signal" aria-hidden="true"><span><i style="--signal:82%"></i><b>Task fit</b></span><span><i style="--signal:68%"></i><b>Privacy</b></span><span><i style="--signal:91%"></i><b>Output</b></span></div><p>Six fit dimensions are ready to evaluate your next task.</p><div class="dashboard-actions"><button class="dashboard-primary" type="button" data-dashboard-target="matcher">Find AI</button><button class="dashboard-secondary" type="button" data-go-page="chat">Ask Raptolio</button><button class="dashboard-secondary" type="button" data-dashboard-target="directory">Browse tools</button></div></aside></header>
               <div class="dashboard-metrics" aria-label="Workspace overview"><article><span>CATALOG</span><strong>17</strong><small>evaluated AI tools</small></article><article><span>SAVED</span><strong id="dashboard-saved-count">0</strong><small>tools in your shortlist</small></article><article><span>METHOD</span><strong>6</strong><small>fit dimensions</small></article><article><span>STATUS</span><strong>Ready</strong><small>local matcher available</small></article></div>
               <section class="dashboard-command-bar" aria-label="Popular actions"><button type="button" data-dashboard-target="matcher"><i>✦</i><span><b>Find the right AI</b><small>Describe a task and get ranked matches</small></span></button><button type="button" data-go-page="chat"><i>◉</i><span><b>Start AI Chat</b><small>Ask a question with a Raptolio model</small></span></button><button type="button" data-go-page="compare"><i>⇄</i><span><b>Compare tools</b><small>Inspect strengths and tradeoffs</small></span></button><button type="button" data-go-page="stacks"><i>▱</i><span><b>Build an AI stack</b><small>Combine tools into one workflow</small></span></button></section>
               <div class="dashboard-grid">
@@ -271,8 +277,9 @@
               <div class="standard-home-content">
                 <div class="standard-home-copy">
                   <span class="standard-home-kicker">A clearer way to choose AI</span>
-                  <h1 id="standard-home-title">Scout.<br />Compare.<br /><em>Choose.</em></h1>
-                  <p>Describe the work in front of you, inspect the tradeoffs that matter, and build a practical AI stack without the clutter.</p>
+                  <h1 id="standard-home-title">Find the right AI.<br /><em>For the work ahead.</em></h1>
+                  <p>Raptolio is an AI decision workspace. Describe the work in front of you, inspect the tradeoffs that matter, and build a practical stack without the clutter.</p>
+                  <div class="standard-home-purpose-list" aria-label="What Raptolio helps with"><span><i>01</i>Task matching</span><span><i>02</i>Tool comparison</span><span><i>03</i>Workflow building</span></div>
                   <div class="standard-home-actions"><a class="standard-home-primary" href="/tools" data-welcome-target="matcher">Scout your task</a><a class="standard-home-secondary" href="/tools" data-welcome-target="directory">Browse tools</a></div>
                   <div class="standard-home-proof" aria-label="Raptolio highlights"><span><strong>17</strong><small>tools in the catalog</small></span><span><strong>6</strong><small>fit dimensions</small></span><span><strong>1</strong><small>workspace to sync</small></span></div>
                 </div>
@@ -315,6 +322,11 @@
               <section class="split-profile-panel" id="split-tool-detail" aria-live="polite"></section>
             </div>
           </section>
+
+          <header class="tools-purpose-hero" aria-labelledby="tools-purpose-title">
+            <div class="tools-purpose-copy"><span class="section-kicker">AI DECISION WORKSPACE</span><h1 id="tools-purpose-title">Find the AI that fits the work—not just the hype.</h1><p>Tell Raptolio what you need to accomplish. It evaluates the task, output, budget, privacy, and working style, then gives you ranked tools with visible tradeoffs.</p><div class="tools-purpose-actions"><button type="button" data-dashboard-target="matcher">Match a task</button><button type="button" data-dashboard-target="directory">Browse the catalog</button></div></div>
+            <aside class="tools-purpose-visual" aria-label="How Raptolio turns a task into a recommendation"><header><span>RAPTOLIO MATCH SIGNAL</span><b><i></i>Local &amp; ready</b></header><div class="tools-purpose-flow"><article><i>1</i><span><b>Your task</b><small>Goal, output, constraints</small></span></article><em></em><article><i>2</i><span><b>Fit analysis</b><small>Six decision dimensions</small></span></article><em></em><article><i>3</i><span><b>Clear picks</b><small>Strengths and tradeoffs</small></span></article></div><div class="tools-purpose-bars" aria-hidden="true"><span><b style="--fit:88%"></b></span><span><b style="--fit:74%"></b></span><span><b style="--fit:61%"></b></span></div></aside>
+          </header>
 
           <section class="matcher-card" id="matcher" aria-labelledby="matcher-title">
             <div class="matcher-heading">
