@@ -1862,9 +1862,17 @@ html,body{overflow-x:clip}
 .topbar-category-panel>a{display:grid!important;justify-content:stretch!important;gap:3px;min-height:68px!important;padding:11px 12px!important;border:1px solid transparent!important;border-radius:var(--radius-detail)!important;background:transparent!important;color:var(--text)!important;text-decoration:none;text-align:left;white-space:normal!important}
 .topbar-category-panel>a:hover,.topbar-category-panel>a:focus-visible,.topbar-category-panel>a.active{border-color:var(--line)!important;background:var(--surface-soft)!important;color:var(--ink)!important}
 .topbar-category-panel>a b{font-size:.875rem}.topbar-category-panel>a small{color:var(--muted);font-size:.76rem;line-height:1.35}
-.topbar-utility{position:relative}.topbar-utility>summary{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:var(--radius-detail);background:var(--surface);color:var(--text);cursor:pointer;list-style:none}.topbar-utility>summary::-webkit-details-marker{display:none}.topbar-utility>summary>span{display:block;margin-top:-7px;font-size:1.2rem;font-weight:800;letter-spacing:2px;line-height:1}.topbar-utility[open]>summary,.topbar-utility>summary:hover{border-color:var(--line-strong);background:var(--surface-soft);color:var(--ink)}
+.topbar-utility{position:relative}.topbar-utility>summary{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink);cursor:pointer;list-style:none}.topbar-utility>summary::-webkit-details-marker{display:none}.topbar-utility>summary>span{display:block;margin:0;font-size:.92rem;font-weight:800;letter-spacing:1.5px;line-height:1}.topbar-utility[open]>summary,.topbar-utility>summary:hover{border:0;background:transparent;color:var(--ink)}
 .topbar-utility-menu{position:absolute;z-index:90;top:calc(100% + 9px);right:0;display:grid;gap:4px;width:230px;max-width:calc(100vw - 30px);padding:8px;border:1px solid var(--line-strong);border-radius:var(--radius-component);background:var(--surface);box-shadow:0 18px 55px color-mix(in srgb,var(--ink) 16%,transparent)}
 .topbar-utility-menu>a{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:10px;min-height:58px;padding:9px 10px;border-radius:var(--radius-detail);color:var(--text);text-decoration:none}.topbar-utility-menu>a:hover,.topbar-utility-menu>a:focus-visible{background:var(--surface-soft)}.topbar-utility-menu i{display:grid;place-items:center;width:28px;height:28px;margin:0;font-size:1rem;font-style:normal}.topbar-utility-menu a>span{display:grid;gap:2px;min-width:0}.topbar-utility-menu b{font-size:.875rem}.topbar-utility-menu small{color:var(--muted);font-size:.75rem;line-height:1.25}
+.navigation-text-control{max-width:420px}
+
+/* Navigation label contrast is a saved, theme-aware preference. Active items keep their contrast-safe theme colors. */
+:root[data-navigation-text="gray"]{--navigation-label:var(--muted)}
+:root[data-navigation-text="black"]{--navigation-label:var(--ink)}
+:root[data-navigation-text] :is(.topbar-category>button,.desktop-topbar .brand strong,.desktop-topbar .brand small,.sidebar .brand strong,.sidebar .brand small,.mobile-header .brand strong,.sidebar nav p,.account-topbar b,.account-sidebar b,.theme-label b){color:var(--navigation-label)}
+:root[data-navigation-text] .sidebar .nav-link:not(.active){color:var(--navigation-label)}
+:root[data-navigation-text] :is(.account-topbar small,.account-sidebar small){color:var(--muted)}
 
 /* Purpose-led page visuals. These add information density without wrapping every line in a card. */
 .dashboard-route{display:flex;align-items:center;gap:9px;margin-top:24px;color:var(--muted);font-size:.72rem}

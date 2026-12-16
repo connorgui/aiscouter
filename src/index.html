@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <script>
       (() => {
-        const defaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "top", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
+        const defaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "top", navigationText: "gray", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
         let preferences = defaults;
         const storedPreferencesRaw = localStorage.getItem("ai-scouter-preferences");
         try {
@@ -41,6 +41,7 @@
           }
         } catch {}
         if (!["top", "side"].includes(preferences.navigation)) preferences.navigation = defaults.navigation;
+        if (!["gray", "black"].includes(preferences.navigationText)) preferences.navigationText = defaults.navigationText;
         const root = document.documentElement;
         const returningVisitor = localStorage.getItem("ai-scouter-welcome-seen") === "1"
           || storedPreferencesRaw !== null
@@ -54,6 +55,7 @@
         root.dataset.palette = preferences.palette;
         root.dataset.layout = preferences.layout;
         root.dataset.navigation = preferences.navigation;
+        root.dataset.navigationText = preferences.navigationText;
         root.dataset.floatingSidebar = String(preferences.floatingSidebar);
         root.dataset.moreInfo = String(preferences.moreInfo);
         root.dataset.liquidBackground = "mode";
@@ -117,9 +119,9 @@
         root.style.colorScheme = effectiveMode;
       })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=20261215b" />
-    <script src="/app.js?v=20261215b" type="module"></script>
-    <script src="/auth.js?v=20261215b" type="module"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261215c" />
+    <script src="/app.js?v=20261215c" type="module"></script>
+    <script src="/auth.js?v=20261215c" type="module"></script>
     <title>Raptolio — Find the right AI for the job</title>
   </head>
   <body>
@@ -508,6 +510,7 @@
                   <button type="button" class="layout-option selected" data-navigation-option="top" aria-pressed="true"><i class="layout-preview navigation-top"><span></span><span></span><span></span></i><strong>Top bar</strong><small>Default · adaptive menu</small></button>
                   <button type="button" class="layout-option" data-navigation-option="side" aria-pressed="false"><i class="layout-preview navigation-side"><span></span><span></span><span></span></i><strong>Sidebar</strong><small>Persistent page list</small></button>
                 </div></section>
+                <section class="settings-card"><div class="settings-card-head"><div><span>NAVIGATION TEXT</span><h2>Choose the label contrast</h2><p>Use the quieter grey labels or switch navigation text to the interface’s highest-contrast color. Sign-in subtext stays grey.</p></div><button class="setting-reset" type="button" data-reset-setting="navigationText">Reset</button></div><div class="segmented-control navigation-text-control" id="navigation-text-control" role="radiogroup" aria-label="Navigation text color"><label><input type="radio" name="navigation-text" value="gray" checked /><span>Grey</span></label><label><input type="radio" name="navigation-text" value="black" /><span>Black</span></label></div></section>
                 <section class="settings-card compact-setting" id="floating-sidebar-settings"><div><span>NAVIGATION</span><h2>Floating side panel</h2><p>Lift the sidebar away from the page edge with Nova-style inset spacing, depth, and adaptive corners in every theme.</p></div><div class="setting-control-row"><label class="switch-control"><input id="floating-sidebar-toggle" type="checkbox" checked /><span><i></i></span><b id="floating-sidebar-label">On</b></label><button class="setting-reset" type="button" data-reset-setting="floatingSidebar">Reset</button></div></section>
                 <section class="settings-card compact-setting" id="hover-info-settings"><div><span>TOOL DETAILS</span><h2>More information on scroll</h2><p>When enabled, hover over a card and scroll down to reveal capabilities, strengths, and tradeoffs. Side by Side already shows the full profile.</p></div><div class="setting-control-row"><label class="switch-control"><input id="hover-info-toggle" type="checkbox" /><span><i></i></span><b id="hover-info-label">Off</b></label><button class="setting-reset" type="button" data-reset-setting="moreInfo">Reset</button></div></section>
                 <section class="settings-card folio-color-setting" id="folio-color-setting" hidden><div class="folio-color-intro"><span>FOLIO COLORS</span><h2>Customize the fixed theme</h2><p>Folio’s typography, radius, and spacing stay fixed. Its layout, accent, and background remain independently selectable.</p></div><div class="folio-color-controls"><div class="color-setting-row"><label class="color-control"><input id="folio-accent" type="color" value="#afca7d" aria-label="Folio accent color" /><span><b>Accent color</b><small id="folio-color-value">#AFCA7D</small></span></label><button class="setting-reset" type="button" data-reset-setting="folioAccent">Reset</button></div><div class="color-setting-row"><label class="color-control"><input id="folio-background" type="color" value="#0f1711" aria-label="Folio background color" /><span><b>Background color</b><small id="folio-background-value">#0F1711</small></span></label><button class="setting-reset" type="button" data-reset-setting="folioBackground">Reset</button></div></div></section>

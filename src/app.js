@@ -380,7 +380,7 @@ let selectedRaptolioModelId = localStorage.getItem("raptolio-model") || "spark";
 let chatThinkEnabled = false;
 const folioVaultKey = "ai-scouter-folio-vault";
 let folioVaultUnlocked = sessionStorage.getItem(folioVaultKey) === "unlocked";
-const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "top", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
+const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "top", navigationText: "gray", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
 let appearancePreferences = { ...appearanceDefaults };
 const syncAccountData = () => window.AIScouterAuth?.syncAppData();
 const isFolioPalette = (palette) => palette === "folio";
@@ -419,6 +419,7 @@ try {
   localStorage.removeItem("ai-scouter-preferences");
 }
 if (!["top", "side"].includes(appearancePreferences.navigation)) appearancePreferences.navigation = appearanceDefaults.navigation;
+if (!["gray", "black"].includes(appearancePreferences.navigationText)) appearancePreferences.navigationText = appearanceDefaults.navigationText;
 
 const stacks = [
   { name: "Research to decision", icon: "⌕", description: "Find current evidence, synthesize it, and turn it into a decision-ready brief.", toolIds: ["perplexity", "notebooklm", "claude"], task: "Research a current topic using credible sources, synthesize the evidence, and create a decision brief with risks and recommendations." },
@@ -1210,6 +1211,9 @@ function syncSettingsControls() {
     button.classList.toggle("selected", selected);
     button.setAttribute("aria-pressed", String(selected));
   });
+  document.querySelectorAll('input[name="navigation-text"]').forEach((input) => {
+    input.checked = input.value === appearancePreferences.navigationText;
+  });
   radiusRange.value = String(appearancePreferences.radius);
   radiusRange.disabled = folioLocked;
   radiusOutput.textContent = folioLocked ? "Fixed · 6–13 px" : `${appearancePreferences.radius} px`;
@@ -1257,6 +1261,7 @@ function applyAppearance({ save = true } = {}) {
   root.dataset.palette = appearancePreferences.palette;
   root.dataset.layout = appearancePreferences.layout;
   root.dataset.navigation = appearancePreferences.navigation;
+  root.dataset.navigationText = appearancePreferences.navigationText;
   root.dataset.floatingSidebar = String(appearancePreferences.floatingSidebar);
   root.dataset.moreInfo = String(appearancePreferences.moreInfo);
   if (!appearancePreferences.moreInfo || appearancePreferences.layout === "split") {
@@ -1876,6 +1881,12 @@ navigationGrid.addEventListener("click", (event) => {
   applyAppearance();
 });
 
+document.querySelector("#navigation-text-control").addEventListener("change", (event) => {
+  if (!event.target.matches('input[name="navigation-text"]')) return;
+  appearancePreferences.navigationText = event.target.value;
+  applyAppearance();
+});
+
 folioAccent.addEventListener("input", () => {
   appearancePreferences.folioAccent = folioAccent.value;
   applyAppearance();
@@ -2072,7 +2083,7 @@ document.querySelector(".settings-list").addEventListener("click", (event) => {
     liquidBackgroundUpload.value = "";
   }
   applyAppearance();
-  const labels = { mode: "Appearance", palette: "Theme", layout: "Layout", navigation: "Navigation", floatingSidebar: "Floating side panel", radius: "Corner roundness", bold: "Typography", moreInfo: "Scroll information", folioAccent: "Folio accent", folioBackground: "Folio dark background", folioLightBackground: "Folio light background", liquidGlass: "Glass intensity", liquidBackground: "Liquid background", liquidBackgroundImage: "Custom background", liquidTint: "Glass tint" };
+  const labels = { mode: "Appearance", palette: "Theme", layout: "Layout", navigation: "Navigation", navigationText: "Navigation text", floatingSidebar: "Floating side panel", radius: "Corner roundness", bold: "Typography", moreInfo: "Scroll information", folioAccent: "Folio accent", folioBackground: "Folio dark background", folioLightBackground: "Folio light background", liquidGlass: "Glass intensity", liquidBackground: "Liquid background", liquidBackgroundImage: "Custom background", liquidTint: "Glass tint" };
   showToast(`${labels[setting]} reset`);
 });
 
