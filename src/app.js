@@ -927,7 +927,7 @@ function applyDirectoryFilters() {
     matchedTools = ranked.filter((tool) => toolMatchesFilter(tool, activeDirectoryFilter)).slice(0, 10);
     window.clearTimeout(directoryAIRequestTimer);
     directoryAiAnswer.hidden = true;
-    directoryAIAnswer.innerHTML = "";
+    directoryAiAnswer.innerHTML = "";
     directoryAIRequestTimer = window.setTimeout(() => renderRaptolioAnswer(directoryAiAnswer, query, matchedTools), 450);
   } else {
     window.clearTimeout(directoryAIRequestTimer);
