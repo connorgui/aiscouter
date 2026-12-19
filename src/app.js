@@ -384,7 +384,7 @@ let selectedRaptolioModelId = localStorage.getItem("raptolio-model") || "spark";
 let chatThinkEnabled = false;
 const folioVaultKey = "ai-scouter-folio-vault";
 let folioVaultUnlocked = sessionStorage.getItem(folioVaultKey) === "unlocked";
-const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "duo", navigationText: "black", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, navigationVersion: 2, brandVersion: 1 };
+const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "duo", navigationText: "black", floatingSidebar: false, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, navigationVersion: 2, floatingSidebarVersion: 1, brandVersion: 1 };
 let appearancePreferences = { ...appearanceDefaults };
 const syncAccountData = () => window.AIScouterAuth?.syncAppData();
 const isFolioPalette = (palette) => palette === "folio";
@@ -415,6 +415,11 @@ try {
     if (storedPreferences.navigation !== "side") appearancePreferences.navigation = "duo";
     appearancePreferences.navigationText = "black";
     appearancePreferences.navigationVersion = 2;
+    localStorage.setItem("ai-scouter-preferences", JSON.stringify(appearancePreferences));
+  }
+  if (storedPreferences.floatingSidebarVersion !== 1) {
+    appearancePreferences.floatingSidebar = false;
+    appearancePreferences.floatingSidebarVersion = 1;
     localStorage.setItem("ai-scouter-preferences", JSON.stringify(appearancePreferences));
   }
   const storedGlassLevel = Number(appearancePreferences.liquidGlass);
@@ -2174,6 +2179,10 @@ window.addEventListener("ai-scouter-account-data", (event) => {
       if (data.preferences.navigation !== "side") appearancePreferences.navigation = "duo";
       appearancePreferences.navigationText = "black";
       appearancePreferences.navigationVersion = 2;
+    }
+    if (data.preferences.floatingSidebarVersion !== 1) {
+      appearancePreferences.floatingSidebar = false;
+      appearancePreferences.floatingSidebarVersion = 1;
     }
   }
   if (Array.isArray(data.savedTools)) savedToolIds = new Set(data.savedTools);
