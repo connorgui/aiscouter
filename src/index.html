@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <script>
       (() => {
-        const defaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "top", navigationText: "gray", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
+        const defaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "duo", navigationText: "black", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, navigationVersion: 2, brandVersion: 1 };
         let preferences = defaults;
         const storedPreferencesRaw = localStorage.getItem("ai-scouter-preferences");
         try {
@@ -39,8 +39,14 @@
             preferences.typographyVersion = 2;
             localStorage.setItem("ai-scouter-preferences", JSON.stringify(preferences));
           }
+          if (stored.navigationVersion !== 2) {
+            if (stored.navigation !== "side") preferences.navigation = "duo";
+            preferences.navigationText = "black";
+            preferences.navigationVersion = 2;
+            localStorage.setItem("ai-scouter-preferences", JSON.stringify(preferences));
+          }
         } catch {}
-        if (!["top", "side"].includes(preferences.navigation)) preferences.navigation = defaults.navigation;
+        if (!["duo", "top", "side"].includes(preferences.navigation)) preferences.navigation = defaults.navigation;
         if (!["gray", "black"].includes(preferences.navigationText)) preferences.navigationText = defaults.navigationText;
         const root = document.documentElement;
         const returningVisitor = localStorage.getItem("ai-scouter-welcome-seen") === "1"
@@ -119,9 +125,9 @@
         root.style.colorScheme = effectiveMode;
       })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=20261215c" />
-    <script src="/app.js?v=20261215c" type="module"></script>
-    <script src="/auth.js?v=20261215c" type="module"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261218a" />
+    <script src="/app.js?v=20261218a" type="module"></script>
+    <script src="/auth.js?v=20261218a" type="module"></script>
     <title>Raptolio — Find the right AI for the job</title>
   </head>
   <body>
@@ -171,11 +177,20 @@
             </div>
           </div>
         </nav>
+        <div class="duo-commandbar" aria-label="Raptolio command bar">
+          <label class="duo-model"><span>Model</span><select id="duo-model" data-model-select aria-label="Choose a Raptolio model"></select></label>
+          <form class="duo-search" id="duo-search-form" role="search"><label class="sr-only" for="duo-search-input">Search AI tools</label><span aria-hidden="true">⌕</span><input id="duo-search-input" type="search" placeholder="Search AI tools or tasks…" autocomplete="off" /><button type="submit" aria-label="Search">Search</button></form>
+          <div class="duo-actions">
+            <details class="duo-notifications"><summary aria-label="Open notifications"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg><i></i></summary><div><header><b>Notifications</b><span>All caught up</span></header><p><i></i><span><b>Matcher ready</b><small>Your local recommendation engine is available.</small></span></p><p><i></i><span><b>Catalog current</b><small>17 evaluated tools are ready to compare.</small></span></p></div></details>
+            <button class="duo-chat" type="button" data-go-page="chat">AI Chat</button>
+            <a class="duo-saved" href="/saved" data-page-link="saved"><span aria-hidden="true">♡</span> Saved <b class="topbar-saved-count">0</b></a>
+          </div>
+        </div>
         <div class="topbar-actions">
+          <a class="topbar-saved" href="/saved" data-page-link="saved"><span aria-hidden="true">♡</span> Saved <b class="topbar-saved-count">0</b></a>
           <details class="topbar-utility" id="topbar-utility">
             <summary aria-label="Open more options"><span aria-hidden="true">•••</span></summary>
             <div class="topbar-utility-menu" role="menu">
-              <a href="/saved" data-page-link="saved" role="menuitem"><i aria-hidden="true">♡</i><span><b>Saved</b><small>Your shortlisted tools</small></span></a>
               <a href="/settings" data-page-link="settings" role="menuitem"><i aria-hidden="true">⚙</i><span><b>Settings</b><small>Appearance and layout</small></span></a>
             </div>
           </details>
@@ -209,7 +224,7 @@
           <a href="/settings" data-page-link="settings" class="nav-link"><span aria-hidden="true">⚙</span>Settings</a>
         </nav>
         <div class="sidebar-note"><span>A LITTLE CLARITY, EVERY DAY</span><strong>Good AI choices start with understanding.</strong><p>Compare the fit, strengths, and tradeoffs behind every recommendation.</p><a href="/tools" data-page-link="tools">How matching works</a></div>
-        <button class="account-trigger account-sidebar" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your saved tools</small></span><i aria-hidden="true">›</i></button>
+        <div class="sidebar-profile-row"><button class="account-trigger account-sidebar" type="button" aria-label="Sign in or open account menu"><span class="account-avatar" aria-hidden="true">R</span><span><b data-account-label>Sign in</b><small data-account-subtitle>Sync your saved tools</small></span><i aria-hidden="true">›</i></button><details class="sidebar-profile-menu"><summary aria-label="Open profile options"><span aria-hidden="true"><i></i><i></i><i></i></span></summary><div><a href="/settings" data-page-link="settings"><i aria-hidden="true">⚙</i><span><b>Settings</b><small>Appearance and layout</small></span></a></div></details></div>
         <button class="theme-label" id="theme-toggle" type="button" aria-label="Switch appearance"><span>☼</span> <b>Light theme</b></button>
       </aside>
       <div class="sidebar-scrim" id="sidebar-scrim"></div>
@@ -506,11 +521,12 @@
                   <button type="button" class="layout-option" data-layout-option="split" aria-pressed="false"><i class="layout-preview layout-split"><span></span><span></span><span></span></i><strong>Side by side</strong><small>List + tool profile</small></button>
                   <button type="button" class="layout-option" data-layout-option="compact" aria-pressed="false"><i class="layout-preview layout-compact"><span></span><span></span><span></span></i><strong>Compact</strong><small>Dense tool rows</small></button>
                 </div></section>
-                <section class="settings-card"><div class="settings-card-head"><div><span>NAVIGATION LAYOUT</span><h2>Choose how you move around</h2><p>The top bar is the responsive default. Choose the sidebar when you prefer a persistent page list.</p></div><button class="setting-reset" type="button" data-reset-setting="navigation">Reset</button></div><div class="layout-grid navigation-grid" id="navigation-grid">
-                  <button type="button" class="layout-option selected" data-navigation-option="top" aria-pressed="true"><i class="layout-preview navigation-top"><span></span><span></span><span></span></i><strong>Top bar</strong><small>Default · adaptive menu</small></button>
+                <section class="settings-card"><div class="settings-card-head"><div><span>NAVIGATION LAYOUT</span><h2>Choose how you move around</h2><p>Duo combines page navigation with a focused command bar. Top bar and sidebar remain available independently.</p></div><button class="setting-reset" type="button" data-reset-setting="navigation">Reset</button></div><div class="layout-grid navigation-grid" id="navigation-grid">
+                  <button type="button" class="layout-option selected" data-navigation-option="duo" aria-pressed="true"><i class="layout-preview navigation-duo"><span></span><span></span><span></span></i><strong>Duo</strong><small>Default · sidebar + commands</small></button>
+                  <button type="button" class="layout-option" data-navigation-option="top" aria-pressed="false"><i class="layout-preview navigation-top"><span></span><span></span><span></span></i><strong>Top bar</strong><small>Adaptive categories</small></button>
                   <button type="button" class="layout-option" data-navigation-option="side" aria-pressed="false"><i class="layout-preview navigation-side"><span></span><span></span><span></span></i><strong>Sidebar</strong><small>Persistent page list</small></button>
                 </div></section>
-                <section class="settings-card"><div class="settings-card-head"><div><span>NAVIGATION TEXT</span><h2>Choose the label contrast</h2><p>Use the quieter grey labels or switch navigation text to the interface’s highest-contrast color. Sign-in subtext stays grey.</p></div><button class="setting-reset" type="button" data-reset-setting="navigationText">Reset</button></div><div class="segmented-control navigation-text-control" id="navigation-text-control" role="radiogroup" aria-label="Navigation text color"><label><input type="radio" name="navigation-text" value="gray" checked /><span>Grey</span></label><label><input type="radio" name="navigation-text" value="black" /><span>Black</span></label></div></section>
+                <section class="settings-card"><div class="settings-card-head"><div><span>NAVIGATION TEXT</span><h2>Choose the label contrast</h2><p>Use the highest-contrast labels or switch to quieter grey text. Sign-in subtext stays grey.</p></div><button class="setting-reset" type="button" data-reset-setting="navigationText">Reset</button></div><div class="segmented-control navigation-text-control" id="navigation-text-control" role="radiogroup" aria-label="Navigation text color"><label><input type="radio" name="navigation-text" value="gray" /><span>Grey</span></label><label><input type="radio" name="navigation-text" value="black" checked /><span>Black</span></label></div></section>
                 <section class="settings-card compact-setting" id="floating-sidebar-settings"><div><span>NAVIGATION</span><h2>Floating side panel</h2><p>Lift the sidebar away from the page edge with Nova-style inset spacing, depth, and adaptive corners in every theme.</p></div><div class="setting-control-row"><label class="switch-control"><input id="floating-sidebar-toggle" type="checkbox" checked /><span><i></i></span><b id="floating-sidebar-label">On</b></label><button class="setting-reset" type="button" data-reset-setting="floatingSidebar">Reset</button></div></section>
                 <section class="settings-card compact-setting" id="hover-info-settings"><div><span>TOOL DETAILS</span><h2>More information on scroll</h2><p>When enabled, hover over a card and scroll down to reveal capabilities, strengths, and tradeoffs. Side by Side already shows the full profile.</p></div><div class="setting-control-row"><label class="switch-control"><input id="hover-info-toggle" type="checkbox" /><span><i></i></span><b id="hover-info-label">Off</b></label><button class="setting-reset" type="button" data-reset-setting="moreInfo">Reset</button></div></section>
                 <section class="settings-card folio-color-setting" id="folio-color-setting" hidden><div class="folio-color-intro"><span>FOLIO COLORS</span><h2>Customize the fixed theme</h2><p>Folio’s typography, radius, and spacing stay fixed. Its layout, accent, and background remain independently selectable.</p></div><div class="folio-color-controls"><div class="color-setting-row"><label class="color-control"><input id="folio-accent" type="color" value="#afca7d" aria-label="Folio accent color" /><span><b>Accent color</b><small id="folio-color-value">#AFCA7D</small></span></label><button class="setting-reset" type="button" data-reset-setting="folioAccent">Reset</button></div><div class="color-setting-row"><label class="color-control"><input id="folio-background" type="color" value="#0f1711" aria-label="Folio background color" /><span><b>Background color</b><small id="folio-background-value">#0F1711</small></span></label><button class="setting-reset" type="button" data-reset-setting="folioBackground">Reset</button></div></div></section>

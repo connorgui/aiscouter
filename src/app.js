@@ -348,6 +348,10 @@ const standardHome = document.querySelector("#standard-home");
 const topbarCategoryNav = document.querySelector(".topbar-category-nav");
 const topbarCategories = [...document.querySelectorAll(".topbar-category")];
 const topbarUtility = document.querySelector("#topbar-utility");
+const duoSearchForm = document.querySelector("#duo-search-form");
+const duoSearchInput = document.querySelector("#duo-search-input");
+const duoNotifications = document.querySelector(".duo-notifications");
+const sidebarProfileMenu = document.querySelector(".sidebar-profile-menu");
 const dashboardSavedCount = document.querySelector("#dashboard-saved-count");
 const dashboardSavedTools = document.querySelector("#dashboard-saved-tools");
 const atlasVisibleCount = document.querySelector("#atlas-visible-count");
@@ -380,7 +384,7 @@ let selectedRaptolioModelId = localStorage.getItem("raptolio-model") || "spark";
 let chatThinkEnabled = false;
 const folioVaultKey = "ai-scouter-folio-vault";
 let folioVaultUnlocked = sessionStorage.getItem(folioVaultKey) === "unlocked";
-const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "top", navigationText: "gray", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, brandVersion: 1 };
+const appearanceDefaults = { mode: "light", palette: "raptolio", layout: "catalog", navigation: "duo", navigationText: "black", floatingSidebar: true, radius: 18, bold: false, moreInfo: false, folioAccent: "#afca7d", folioBackground: "#0f1711", folioLightBackground: "#f7f8f5", liquidGlass: 46, liquidBackground: "aurora", liquidBackgroundImage: "", liquidBackgroundName: "", liquidTint: "#5ab4ff", fieldbookVersion: 2, typographyVersion: 2, navigationVersion: 2, brandVersion: 1 };
 let appearancePreferences = { ...appearanceDefaults };
 const syncAccountData = () => window.AIScouterAuth?.syncAppData();
 const isFolioPalette = (palette) => palette === "folio";
@@ -407,6 +411,12 @@ try {
     appearancePreferences.typographyVersion = 2;
     localStorage.setItem("ai-scouter-preferences", JSON.stringify(appearancePreferences));
   }
+  if (storedPreferences.navigationVersion !== 2) {
+    if (storedPreferences.navigation !== "side") appearancePreferences.navigation = "duo";
+    appearancePreferences.navigationText = "black";
+    appearancePreferences.navigationVersion = 2;
+    localStorage.setItem("ai-scouter-preferences", JSON.stringify(appearancePreferences));
+  }
   const storedGlassLevel = Number(appearancePreferences.liquidGlass);
   appearancePreferences.liquidGlass = Number.isFinite(storedGlassLevel) ? Math.max(0, Math.min(100, storedGlassLevel)) : appearanceDefaults.liquidGlass;
   if (!Object.prototype.hasOwnProperty.call({ aurora: true, coast: true, orchid: true, midnight: true }, appearancePreferences.liquidBackground)) appearancePreferences.liquidBackground = appearanceDefaults.liquidBackground;
@@ -418,7 +428,7 @@ try {
 } catch {
   localStorage.removeItem("ai-scouter-preferences");
 }
-if (!["top", "side"].includes(appearancePreferences.navigation)) appearancePreferences.navigation = appearanceDefaults.navigation;
+if (!["duo", "top", "side"].includes(appearancePreferences.navigation)) appearancePreferences.navigation = appearanceDefaults.navigation;
 if (!["gray", "black"].includes(appearancePreferences.navigationText)) appearancePreferences.navigationText = appearanceDefaults.navigationText;
 
 const stacks = [
@@ -1060,6 +1070,8 @@ function showPage(pageName, updateUrl = true) {
   if (document.activeElement?.closest?.(".topbar-category")) document.activeElement.blur();
   document.querySelectorAll(".topbar-more").forEach((menu) => { menu.open = false; });
   if (topbarUtility) topbarUtility.open = false;
+  if (duoNotifications) duoNotifications.open = false;
+  if (sidebarProfileMenu) sidebarProfileMenu.open = false;
   if (updateUrl && location.pathname !== pagePath(validPage)) history.pushState({ page: validPage }, "", pagePath(validPage));
   else if (location.hash && document.querySelector(`[data-page="${location.hash.slice(1)}"]`)) history.replaceState({ page: validPage }, "", pagePath(validPage));
   closeNavigation();
@@ -1722,6 +1734,15 @@ topbarCategoryNav?.addEventListener("focusout", (event) => {
   if (!topbarCategoryNav.contains(event.relatedTarget)) closeTopbarCategories();
 });
 
+duoSearchForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const query = duoSearchInput.value.trim();
+  openToolArea("directory");
+  toolSearch.value = query;
+  applyDirectoryFilters();
+  window.setTimeout(() => (query ? toolSearch.select() : toolSearch.focus()), 80);
+});
+
 document.addEventListener("click", (event) => {
   const categoryButton = event.target.closest(".topbar-category > button");
   if (categoryButton) {
@@ -1733,6 +1754,8 @@ document.addEventListener("click", (event) => {
   if (categoryLink) closeTopbarCategories();
   if (!event.target.closest(".topbar-category-nav") && !event.target.closest(".topbar-utility")) closeTopbarCategories();
   if (topbarUtility && !event.target.closest(".topbar-utility")) topbarUtility.open = false;
+  if (duoNotifications && !event.target.closest(".duo-notifications")) duoNotifications.open = false;
+  if (sidebarProfileMenu && !event.target.closest(".sidebar-profile-menu")) sidebarProfileMenu.open = false;
   const modelButton = event.target.closest("[data-select-model]");
   if (modelButton) {
     selectRaptolioModel(modelButton.dataset.selectModel);
@@ -2147,6 +2170,11 @@ window.addEventListener("ai-scouter-account-data", (event) => {
     const localImage = appearancePreferences.liquidBackgroundImage || "";
     const localImageName = appearancePreferences.liquidBackgroundName || "";
     appearancePreferences = { ...appearanceDefaults, ...data.preferences, liquidBackgroundImage: localImage, liquidBackgroundName: localImageName };
+    if (data.preferences.navigationVersion !== 2) {
+      if (data.preferences.navigation !== "side") appearancePreferences.navigation = "duo";
+      appearancePreferences.navigationText = "black";
+      appearancePreferences.navigationVersion = 2;
+    }
   }
   if (Array.isArray(data.savedTools)) savedToolIds = new Set(data.savedTools);
   applyAppearance({ save: false });
