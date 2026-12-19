@@ -350,7 +350,7 @@ const topbarCategories = [...document.querySelectorAll(".topbar-category")];
 const topbarUtility = document.querySelector("#topbar-utility");
 const duoSearchForm = document.querySelector("#duo-search-form");
 const duoSearchInput = document.querySelector("#duo-search-input");
-const duoNotifications = document.querySelector(".duo-notifications");
+const notificationMenus = [...document.querySelectorAll(".duo-notifications")];
 const sidebarProfileMenu = document.querySelector(".sidebar-profile-menu");
 const dashboardSavedCount = document.querySelector("#dashboard-saved-count");
 const dashboardSavedTools = document.querySelector("#dashboard-saved-tools");
@@ -1075,7 +1075,7 @@ function showPage(pageName, updateUrl = true) {
   if (document.activeElement?.closest?.(".topbar-category")) document.activeElement.blur();
   document.querySelectorAll(".topbar-more").forEach((menu) => { menu.open = false; });
   if (topbarUtility) topbarUtility.open = false;
-  if (duoNotifications) duoNotifications.open = false;
+  notificationMenus.forEach((menu) => { menu.open = false; });
   if (sidebarProfileMenu) sidebarProfileMenu.open = false;
   if (updateUrl && location.pathname !== pagePath(validPage)) history.pushState({ page: validPage }, "", pagePath(validPage));
   else if (location.hash && document.querySelector(`[data-page="${location.hash.slice(1)}"]`)) history.replaceState({ page: validPage }, "", pagePath(validPage));
@@ -1759,7 +1759,7 @@ document.addEventListener("click", (event) => {
   if (categoryLink) closeTopbarCategories();
   if (!event.target.closest(".topbar-category-nav") && !event.target.closest(".topbar-utility")) closeTopbarCategories();
   if (topbarUtility && !event.target.closest(".topbar-utility")) topbarUtility.open = false;
-  if (duoNotifications && !event.target.closest(".duo-notifications")) duoNotifications.open = false;
+  if (!event.target.closest(".duo-notifications")) notificationMenus.forEach((menu) => { menu.open = false; });
   if (sidebarProfileMenu && !event.target.closest(".sidebar-profile-menu")) sidebarProfileMenu.open = false;
   const modelButton = event.target.closest("[data-select-model]");
   if (modelButton) {
