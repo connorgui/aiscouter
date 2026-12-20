@@ -1302,7 +1302,7 @@ function applyAppearance({ save = true } = {}) {
   root.style.colorScheme = effectiveMode;
 
   const button = document.querySelector("#theme-toggle");
-  button.querySelector("span").textContent = effectiveMode === "dark" ? "☾" : "☼";
+  button.querySelector("use").setAttribute("href", effectiveMode === "dark" ? "#icon-moon" : "#icon-sun");
   button.querySelector("b").textContent = appearancePreferences.mode === "system"
     ? `System · ${effectiveMode}`
     : `${effectiveMode[0].toUpperCase()}${effectiveMode.slice(1)} theme`;
