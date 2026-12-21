@@ -360,7 +360,6 @@ const atlasActiveTool = document.querySelector("#atlas-active-tool");
 const atlasActiveType = document.querySelector("#atlas-active-type");
 const atlasSavedCount = document.querySelector("#atlas-saved-count");
 const aiSearchAnswer = document.querySelector("#ai-search-answer");
-const directoryAiAnswer = document.querySelector("#directory-ai-answer");
 const matcherModelDescription = document.querySelector("#matcher-model-description");
 const chatModelDescription = document.querySelector("#chat-model-description");
 const aiConnectionStatus = document.querySelector("#ai-connection-status");
@@ -373,7 +372,6 @@ const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 const welcomeSeenKey = "ai-scouter-welcome-seen";
 if (homeWelcomeHost && standardHome) homeWelcomeHost.append(standardHome);
 let activeDirectoryFilter = "all";
-let directoryAIRequestTimer = 0;
 let activeFolioFilter = "all";
 let activeSplitFilter = "all";
 let selectedFolioToolId = "chatgpt";
@@ -575,9 +573,11 @@ function toolMatchesFilter(tool, filter) {
 }
 
 function searchTools(query, filter = "all") {
-  const tokens = query.toLowerCase().split(/\s+/).map(searchStem).filter(Boolean);
+  const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   return tools.filter((tool) => {
-    const index = toolSearchIndex(tool);
+    const index = [tool.name, tool.type, tool.tagline, tool.description, ...tool.keywords, ...tool.strengths, ...Object.keys(tool.categories)]
+      .join(" ")
+      .toLowerCase();
     return toolMatchesFilter(tool, filter) && tokens.every((token) => index.includes(token));
   });
 }
@@ -924,22 +924,7 @@ function toggleSavedTool(toolId) {
 }
 
 function applyDirectoryFilters() {
-  const query = toolSearch.value.trim();
-  const standardMatches = searchTools(toolSearch.value, activeDirectoryFilter);
-  let matchedTools;
-  if (query.length >= 3) {
-    const ranked = scoreToolsForModel({ task: query, category: "", priority: "quality", budget: "paid", sensitive: false });
-    matchedTools = ranked.filter((tool) => toolMatchesFilter(tool, activeDirectoryFilter)).slice(0, 10);
-    window.clearTimeout(directoryAIRequestTimer);
-    directoryAiAnswer.hidden = true;
-    directoryAiAnswer.innerHTML = "";
-    directoryAIRequestTimer = window.setTimeout(() => renderRaptolioAnswer(directoryAiAnswer, query, matchedTools), 450);
-  } else {
-    window.clearTimeout(directoryAIRequestTimer);
-    matchedTools = standardMatches;
-    directoryAiAnswer.hidden = true;
-    directoryAiAnswer.innerHTML = "";
-  }
+  const matchedTools = searchTools(toolSearch.value, activeDirectoryFilter);
   const visibleToolIds = new Set(matchedTools.map((tool) => tool.id));
   let visible = 0;
   directory.querySelectorAll(".directory-card").forEach((card) => {
